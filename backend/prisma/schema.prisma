@@ -1,0 +1,114 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum QuizStatus {
+  ACTIVE
+  DRAFT
+  COMPLETED
+}
+
+model User {
+  id               String            @id @default(uuid())
+  name             String
+  username         String
+  email            String            @unique
+  password         String
+  role             Role              @default(USER)
+  adminQuizzes     Quiz[]
+  createdQuestions Question[]
+  answers          Answer[]
+  userQuizScores   UserQuizScore[]
+  quizParticipants QuizParticipant[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @default(now())
+}
+
+model Quiz {
+  id                String            @id @default(uuid())
+  adminId           String
+  Admin             User              @relation(fields: [adminId], references: [id])
+  questions         Question[]        @relation("QuizQuestions")
+  status            QuizStatus        @default(DRAFT)
+  startTime         DateTime?
+  endTime           DateTime?
+  quizDuration      Int?
+  participants      QuizParticipant[]
+  title             String
+  currentQuestionId String?           @unique
+  currentQuestion   Question?         @relation("CurrentQuestion", fields: [currentQuestionId], references: [id], onDelete: SetNull)
+  userScores        UserQuizScore[]
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @default(now())
+}
+
+model Question {
+  id                  String   @id @default(uuid())
+  adminId             String
+  Admin               User     @relation(fields: [adminId], references: [id])
+  quiz                Quiz?    @relation("QuizQuestions", fields: [quizId], references: [id])
+  quizId              String?
+  title               String
+  options             String[]
+  correctOption       String
+  correctOptionIndex  Int?
+  order               Int
+  duration            Int?
+  answers             Answer[]
+  isCurrentQuestionOf Quiz?    @relation("CurrentQuestion")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @default(now())
+}
+
+model Answer {
+  id             String   @id @default(uuid())
+  userId         String
+  User           User     @relation(fields: [userId], references: [id])
+  questionId     String
+  Question       Question @relation(fields: [questionId], references: [id])
+  selectedOption String
+  selectedIndex  Int?
+  isCorrect      Boolean  @default(false)
+  submittedAt    DateTime
+  responseTimeMs Int?
+  createdAt      DateTime @default(now())
+}
+
+model UserQuizScore {
+  id             String   @id @default(uuid())
+  userId         String
+  User           User     @relation(fields: [userId], references: [id])
+  quiz           Quiz     @relation(fields: [quizId], references: [id])
+  quizId         String
+  totalScore     Int      @default(0)
+  correctCount   Int      @default(0)
+  totalQuestions Int      @default(0)
+  percentage     Float    @default(0)
+  updatedAt      DateTime @default(now())
+}
+
+model QuizParticipant {
+  id        String   @id @default(uuid())
+  userId    String
+  User      User     @relation(fields: [userId], references: [id])
+  quizId    String
+  Quiz      Quiz     @relation(fields: [quizId], references: [id])
+  joinedAt  DateTime @default(now())
+  createdAt DateTime @default(now())
+}
