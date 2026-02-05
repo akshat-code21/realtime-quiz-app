@@ -41,21 +41,22 @@ model User {
 }
 
 model Quiz {
-  id                String            @id @default(uuid())
-  adminId           String
-  Admin             User              @relation(fields: [adminId], references: [id])
-  questions         Question[]        @relation("QuizQuestions")
-  status            QuizStatus        @default(DRAFT)
-  startTime         DateTime?
-  endTime           DateTime?
-  quizDuration      Int?
-  participants      QuizParticipant[]
-  title             String
-  currentQuestionId String?           @unique
-  currentQuestion   Question?         @relation("CurrentQuestion", fields: [currentQuestionId], references: [id], onDelete: SetNull)
-  userScores        UserQuizScore[]
-  createdAt         DateTime          @default(now())
-  updatedAt         DateTime          @default(now())
+  id                   String            @id @default(uuid())
+  adminId              String
+  Admin                User              @relation(fields: [adminId], references: [id])
+  questions            Question[]        @relation("QuizQuestions")
+  status               QuizStatus        @default(DRAFT)
+  startTime            DateTime?
+  endTime              DateTime?
+  quizDuration         Int?
+  participants         QuizParticipant[]
+  title                String
+  currentQuestionOrder Int?              @default(0)
+  currentQuestionId    String?           @unique
+  currentQuestion      Question?         @relation("CurrentQuestion", fields: [currentQuestionId], references: [id], onDelete: SetNull)
+  userScores           UserQuizScore[]
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @default(now())
 }
 
 model Question {
