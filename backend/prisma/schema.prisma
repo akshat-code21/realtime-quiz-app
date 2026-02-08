@@ -69,7 +69,7 @@ model Question {
   options             String[]
   correctOption       String
   correctOptionIndex  Int?
-  order               Int
+  order               Int      @unique
   duration            Int?
   answers             Answer[]
   isCurrentQuestionOf Quiz?    @relation("CurrentQuestion")

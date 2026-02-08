@@ -2,6 +2,7 @@ import { Router, type Request } from "express";
 import { quizService } from "../service/quizService";
 import { adminMiddleware, authMiddleware } from "../middleware";
 import type { Quiz } from "../generated/prisma/client";
+import { questionService } from "../service/questionService";
 
 const quizRouter = Router();
 
@@ -133,6 +134,13 @@ quizRouter.post(
   adminMiddleware,
   async (req, res) => {
     const { id } = req.params;
+    const quizExists = await quizService.checkQuizExists(id as string);
+    if (!quizExists) {
+      res.status(404).json({
+        message: "quiz doesn't exist",
+      });
+      return;
+    }
     const access = await quizService.checkAdminAccessToQuiz(
       id as string,
       req.userId!,
@@ -157,6 +165,9 @@ quizRouter.post(
       });
       return;
     }
+    res.status(200).json({
+      message: "quiz ended",
+    });
   },
 );
 
@@ -166,6 +177,13 @@ quizRouter.post(
   adminMiddleware,
   async (req, res) => {
     const { id } = req.params;
+    const quizExists = await quizService.checkQuizExists(id as string);
+    if (!quizExists) {
+      res.status(404).json({
+        message: "quiz doesn't exist",
+      });
+      return;
+    }
     const access = await quizService.checkAdminAccessToQuiz(
       id as string,
       req.userId!,
@@ -173,13 +191,6 @@ quizRouter.post(
     if (!access) {
       res.status(403).json({
         message: "Not quiz admin",
-      });
-      return;
-    }
-    const quizExists = await quizService.checkQuizExists(id as string);
-    if (!quizExists) {
-      res.status(404).json({
-        message: "quiz doesn't exist",
       });
       return;
     }
@@ -213,6 +224,13 @@ quizRouter.post(
     // TODO: input validation
     const { id } = req.params;
     const { show } = req.body;
+    const quizExists = await quizService.checkQuizExists(id as string);
+    if (!quizExists) {
+      res.status(404).json({
+        message: "quiz doesn't exist",
+      });
+      return;
+    }
     const access = await quizService.checkAdminAccessToQuiz(
       id as string,
       req.userId!,
@@ -220,13 +238,6 @@ quizRouter.post(
     if (!access) {
       res.status(403).json({
         message: "Not quiz admin",
-      });
-      return;
-    }
-    const quizExists = await quizService.checkQuizExists(id as string);
-    if (!quizExists) {
-      res.status(404).json({
-        message: "quiz doesn't exist",
       });
       return;
     }
@@ -256,5 +267,160 @@ quizRouter.get(
       return;
     }
     // TODO: leaderboard service integration
+  },
+);
+
+quizRouter.post(
+  "/:id/questions",
+  authMiddleware,
+  adminMiddleware,
+  async (req, res) => {
+    const { id } = req.params;
+    const { title, options, correctOptionIndex, order, duration } = req.body;
+    const quizExists = await quizService.checkQuizExists(id as string);
+    if (!quizExists) {
+      res.status(404).json({
+        message: "quiz doesn't exist",
+      });
+      return;
+    }
+    const access = await quizService.checkAdminAccessToQuiz(
+      id as string,
+      req.userId!,
+    );
+    if (!access) {
+      res.status(403).json({
+        message: "Not quiz admin",
+      });
+      return;
+    }
+    const duplicateOrderCheck = await questionService.checkForDuplicateOrder(
+      order,
+      id as string,
+      req.userId!,
+    );
+    if (duplicateOrderCheck) {
+      res.status(400).json({
+        message: "duplicate order",
+      });
+      return;
+    }
+    const question = await questionService.createQuestion(
+      title,
+      options,
+      correctOptionIndex,
+      order,
+      duration,
+      req.userId!,
+      id as string,
+    );
+    res.status(201).json({
+      question,
+    });
+  },
+);
+
+quizRouter.get(
+  "/:id/questions",
+  authMiddleware,
+  adminMiddleware,
+  async (req, res) => {
+    const { id } = req.params;
+    const quizExists = await quizService.checkQuizExists(id as string);
+    if (!quizExists) {
+      res.status(404).json({
+        message: "quiz doesn't exist",
+      });
+      return;
+    }
+    const access = await quizService.checkAdminAccessToQuiz(
+      id as string,
+      req.userId!,
+    );
+    if (!access) {
+      res.status(403).json({
+        message: "Not quiz admin",
+      });
+      return;
+    }
+    const questions = await questionService.getAllQuestionsForQuiz(
+      id as string,
+    );
+    res.status(200).json({
+      questions,
+    });
+  },
+);
+
+quizRouter.patch(
+  "/:quizId/questions/:questionId",
+  authMiddleware,
+  adminMiddleware,
+  async (req, res) => {
+    const { quizId, questionId } = req.params;
+    const { title, options, correctOptionIndex, duration } = req.body;
+    const quizExists = await quizService.checkQuizExists(quizId as string);
+    if (!quizExists) {
+      res.status(404).json({
+        message: "quiz doesn't exist",
+      });
+      return;
+    }
+    const access = await quizService.checkAdminAccessToQuiz(
+      quizId as string,
+      req.userId!,
+    );
+    if (!access) {
+      res.status(403).json({
+        message: "Not quiz admin",
+      });
+      return;
+    }
+    const question = await questionService.updateQuestion(
+      quizId as string,
+      questionId as string,
+      req.userId!,
+      title,
+      options,
+      correctOptionIndex,
+      duration,
+    );
+    res.status(200).json({
+      question,
+    });
+  },
+);
+
+quizRouter.delete(
+  "/:quizId/questions/:questionId",
+  authMiddleware,
+  adminMiddleware,
+  async (req, res) => {
+    const { quizId, questionId } = req.params;
+    const quizExists = await quizService.checkQuizExists(quizId as string);
+    if (!quizExists) {
+      res.status(404).json({
+        message: "quiz doesn't exist",
+      });
+      return;
+    }
+    const access = await quizService.checkAdminAccessToQuiz(
+      quizId as string,
+      req.userId!,
+    );
+    if (!access) {
+      res.status(403).json({
+        message: "Not quiz admin",
+      });
+      return;
+    }
+    const question = await questionService.deleteQuestion(
+      quizId as string,
+      questionId as string,
+      req.userId!,
+    );
+    res.status(204).json({
+      message: "deleted successfully",
+    });
   },
 );
