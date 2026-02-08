@@ -41,3 +41,5 @@ authRouter.post("/signin", async (req, res) => {
     token,
   });
 });
+
+export default authRouter;
