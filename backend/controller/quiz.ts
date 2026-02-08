@@ -1,8 +1,11 @@
 import { Router, type Request } from "express";
 import { quizService } from "../service/quizService";
 import { adminMiddleware, authMiddleware } from "../middleware";
-import type { Quiz } from "../generated/prisma/client";
+import type { Answer, Quiz } from "../generated/prisma/client";
 import { questionService } from "../service/questionService";
+import { client } from "../models/prisma";
+import { answerService } from "../service/answerService";
+import { readableStreamToArrayBuffer } from "bun";
 
 const quizRouter = Router();
 
@@ -424,3 +427,196 @@ quizRouter.delete(
     });
   },
 );
+
+quizRouter.post(
+  "/:quizId/questions/:questionId/answer",
+  authMiddleware,
+  async (req, res) => {
+    const { quizId, questionId } = req.params;
+    const { selectedOption, selectedOptionIndex, responseTimeMs } = req.body;
+
+    // TODO: input validation
+
+    const quizExists = await quizService.checkQuizExists(quizId as string);
+    if (!quizExists) {
+      res.status(404).json({
+        message: "Quiz does not exist",
+      });
+      return;
+    }
+
+    const question = await client.question.findUnique({
+      where: { id: questionId as string },
+    });
+    if (!question || question.quizId !== quizId) {
+      res.status(404).json({
+        message: "Question does not exist",
+      });
+      return;
+    }
+
+    const answerExists = await answerService.checkIfAnswerExists(
+      questionId as string,
+      req.userId!,
+    );
+    if (answerExists) {
+      res.status(409).json({
+        message: "You have already answered this question",
+      });
+      return;
+    }
+
+    try {
+      const answer = await answerService.createAnswer(
+        questionId as string,
+        req.userId!,
+        selectedOption,
+        selectedOptionIndex,
+        responseTimeMs,
+      );
+
+      res.status(201).json({
+        message: "Answer submitted successfully",
+        data: {
+          id: answer.id,
+          userId: answer.userId,
+          questionId: answer.questionId,
+          selectedOption: answer.selectedOption,
+          selectedIndex: answer.selectedIndex,
+          isCorrect: answer.isCorrect,
+          responseTimeMs: answer.responseTimeMs,
+          submittedAt: answer.submittedAt,
+          createdAt: answer.createdAt,
+        },
+      });
+    } catch (error) {
+      res.status(500).json({
+        message: "Failed to submit answer",
+      });
+      return;
+    }
+  },
+);
+
+quizRouter.get("/:quizId/my-answers", authMiddleware, async (req, res) => {
+  const { questionId } = req.query;
+  const { quizId } = req.params;
+
+  const quizExists = await quizService.checkQuizExists(quizId as string);
+  if (!quizExists) {
+    res.status(404).json({
+      message: "Quiz does not exist",
+    });
+    return;
+  }
+
+  try {
+    const answers = await answerService.getAllAnswersForUserInQuiz(
+      quizId as string,
+      req.userId!,
+      questionId ? (questionId as string) : undefined,
+    );
+
+    const score = await answerService.getUserScoreForQuiz(
+      quizId as string,
+      req.userId!,
+    );
+
+    const formattedAnswers = answers.map((answer: Answer) => ({
+      id: answer.id,
+      questionId: answer.questionId,
+      questionTitle: answer.question?.title,
+      selectedOption: answer.selectedOption,
+      selectedIndex: answer.selectedIndex,
+      isCorrect: answer.isCorrect,
+      responseTimeMs: answer.responseTimeMs,
+      submittedAt: answer.submittedAt,
+    }));
+
+    res.status(200).json({
+      message: "Answers retrieved successfully",
+      data: {
+        quizId: quizId as string,
+        userId: req.userId!,
+        answers: formattedAnswers,
+        totalCorrect: score.totalCorrect,
+        totalAnswered: score.totalAnswered,
+        percentage: score.percentage,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to retrieve answers",
+    });
+    return;
+  }
+});
+
+quizRouter.get(
+  "/:quizId/answers",
+  authMiddleware,
+  adminMiddleware,
+  async (req, res) => {
+    const { userId, questionId, limit, offset } = req.query;
+    const { quizId } = req.params;
+
+    const quizExists = await quizService.checkQuizExists(quizId as string);
+    if (!quizExists) {
+      res.status(404).json({
+        message: "Quiz does not exist",
+      });
+      return;
+    }
+
+    const access = await quizService.checkAdminAccessToQuiz(
+      quizId as string,
+      req.userId!,
+    );
+    if (!access) {
+      res.status(403).json({
+        message: "Not quiz admin",
+      });
+      return;
+    }
+
+    let limitNum = Number(limit) || 50;
+    let offsetNum = Number(offset) || 0;
+
+    if (limitNum < 1 || limitNum > 100) {
+      limitNum = 50;
+    }
+    if (offsetNum < 0) {
+      offsetNum = 0;
+    }
+
+    try {
+      const { answers, total } = await answerService.getAllAnswersForQuiz(
+        quizId as string,
+        userId ? (userId as string) : undefined,
+        questionId ? (questionId as string) : undefined,
+        limitNum,
+        offsetNum,
+      );
+
+      res.status(200).json({
+        message: "Answers retrieved successfully",
+        data: {
+          quizId: quizId as string,
+          answers,
+          pagination: {
+            total,
+            limit: limitNum,
+            offset: offsetNum,
+          },
+        },
+      });
+    } catch (error) {
+      res.status(500).json({
+        message: "Failed to retrieve answers",
+      });
+      return;
+    }
+  },
+);
+
+export default quizRouter;

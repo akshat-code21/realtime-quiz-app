@@ -35,7 +35,7 @@ export const questionService = {
         adminId,
       },
     });
-    return orderExists!!;
+    return !!orderExists;
   },
   getAllQuestionsForQuiz: async (quizId: string) => {
     return await client.question.findMany({
