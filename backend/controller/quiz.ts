@@ -6,6 +6,7 @@ import { questionService } from "../service/questionService";
 import { client } from "../models/prisma";
 import { answerService } from "../service/answerService";
 import { readableStreamToArrayBuffer } from "bun";
+import { participantService } from "../service/participantService";
 
 const quizRouter = Router();
 
@@ -616,6 +617,77 @@ quizRouter.get(
       });
       return;
     }
+  },
+);
+
+quizRouter.post("/:quizId/join", authMiddleware, async (req, res) => {
+  const { quizId } = req.params;
+  const quizExists = await quizService.checkQuizExists(quizId as string);
+  if (!quizExists) {
+    res.status(404).json({
+      message: "Quiz does not exist",
+    });
+    return;
+  }
+  const participantExists = await participantService.checkIfParticipantExists(
+    quizId as string,
+    req.userId!,
+  );
+  if (participantExists) {
+    res.status(409).json({
+      message: "participant already exists",
+    });
+    return;
+  }
+  const participant = await participantService.createParticipant(
+    quizId as string,
+    req.userId!,
+  );
+  res.status(200).json({
+    participant,
+  });
+});
+
+quizRouter.get(
+  "/:quizId/participants",
+  authMiddleware,
+  adminMiddleware,
+  async (req, res) => {
+    const { quizId } = req.params;
+    const { limit, offset } = req.query;
+    let limitNum = Number(limit);
+    let offsetNum = Number(offset);
+    if (!limitNum || limitNum < 0) {
+      limitNum = 10;
+    }
+    if (!offsetNum || offsetNum < 0) {
+      offsetNum = 0;
+    }
+    const quizExists = await quizService.checkQuizExists(quizId as string);
+    if (!quizExists) {
+      res.status(404).json({
+        message: "quiz doesn't exist",
+      });
+      return;
+    }
+    const access = await quizService.checkAdminAccessToQuiz(
+      quizId as string,
+      req.userId!,
+    );
+    if (!access) {
+      res.status(403).json({
+        message: "Not quiz admin",
+      });
+      return;
+    }
+    const participants = await participantService.getAllParticipants(
+      quizId as string,
+      limitNum,
+      offsetNum,
+    );
+    res.status(200).json({
+      participants,
+    });
   },
 );
 
