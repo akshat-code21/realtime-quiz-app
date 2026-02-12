@@ -1,12 +1,15 @@
 import { Router, type Request } from "express";
-import { quizService } from "../service/quizService";
+import { quizService, type QuizWithRelations } from "../service/quizService";
 import { adminMiddleware, authMiddleware } from "../middleware";
 import type { Answer, Quiz } from "../generated/prisma/client";
 import { questionService } from "../service/questionService";
 import { client } from "../models/prisma";
 import { answerService } from "../service/answerService";
-import { readableStreamToArrayBuffer } from "bun";
 import { participantService } from "../service/participantService";
+
+type AnswerWithRelations = Answer & {
+  Question: { title: string };
+};
 
 const quizRouter = Router();
 
@@ -113,14 +116,16 @@ quizRouter.post(
       });
       return;
     }
-    const quiz: Quiz = await quizService.setQuizActive(id as string);
+    const quiz: QuizWithRelations | null = await quizService.setQuizActive(
+      id as string,
+    );
     if (!quiz) {
       res.status(404).json({
         message: "quiz doesn't exist",
       });
       return;
     }
-    if (quiz.questions.length === 0 || !quiz.currentQuestion) {
+    if (quiz.questions?.length === 0 || !quiz.currentQuestion) {
       res.status(400).json({
         message: "quiz has no questions",
       });
@@ -523,10 +528,11 @@ quizRouter.get("/:quizId/my-answers", authMiddleware, async (req, res) => {
       req.userId!,
     );
 
-    const formattedAnswers = answers.map((answer: Answer) => ({
+    const formattedAnswers = answers.map((answer: AnswerWithRelations) => ({
       id: answer.id,
+
       questionId: answer.questionId,
-      questionTitle: answer.question?.title,
+      questionTitle: answer.Question?.title,
       selectedOption: answer.selectedOption,
       selectedIndex: answer.selectedIndex,
       isCorrect: answer.isCorrect,

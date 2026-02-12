@@ -1,6 +1,11 @@
 import type { Answer } from "../generated/prisma/client";
 import { client } from "../models/prisma";
 
+type AnswerWithRelations = Answer & {
+  User: { id: string; username: string; name: string };
+  Question: { id: string; title: string };
+};
+
 export const answerService = {
   createAnswer: async (
     questionId: string,
@@ -109,12 +114,12 @@ export const answerService = {
     ]);
 
     // Map to response format
-    const formattedAnswers = answers.map((answer: Answer) => ({
+    const formattedAnswers = answers.map((answer: AnswerWithRelations) => ({
       id: answer.id,
       userId: answer.userId,
-      username: answer.user.username,
+      username: answer.User.username,
       questionId: answer.questionId,
-      questionTitle: answer.question.title,
+      questionTitle: answer.Question.title,
       selectedOption: answer.selectedOption,
       selectedIndex: answer.selectedIndex,
       isCorrect: answer.isCorrect,

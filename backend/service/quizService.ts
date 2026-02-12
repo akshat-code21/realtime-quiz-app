@@ -1,6 +1,10 @@
-import { textChangeRangeIsUnchanged } from "typescript";
-import type { Quiz } from "../generated/prisma/client";
+import type { Quiz, Question } from "../generated/prisma/client";
 import { client } from "../models/prisma";
+
+export type QuizWithRelations = Quiz & {
+  questions?: Question[];
+  currentQuestion?: Question | null;
+};
 
 export const quizService = {
   createQuiz: async (title: string, quizDuration: number, userId: string) => {
@@ -62,7 +66,7 @@ export const quizService = {
       },
     });
   },
-  setQuizActive: async (id: string): Promise<Quiz> => {
+  setQuizActive: async (id: string) => {
     const firstQuestion = await client.question.findFirst({
       where: { quizId: id },
       orderBy: { order: "asc" },
@@ -97,7 +101,7 @@ export const quizService = {
     });
   },
   isActive: async (id: string) => {
-    const quiz: Quiz = await client.quiz.findUnique({
+    const quiz = await client.quiz.findUnique({
       where: {
         id,
       },
@@ -105,7 +109,7 @@ export const quizService = {
     return quiz?.status === "ACTIVE";
   },
   isLastQuestion: async (id: string): Promise<boolean> => {
-    const quiz = await client.quiz.findUnique({
+    const quiz: QuizWithRelations | null = await client.quiz.findUnique({
       where: { id },
       include: {
         currentQuestion: true,
@@ -113,13 +117,13 @@ export const quizService = {
       },
     });
 
-    if (!quiz?.currentQuestion) return true;
+    if (!quiz?.currentQuestion || !quiz.questions) return true;
 
     const lastQuestion = quiz.questions[quiz.questions.length - 1];
-    return quiz.currentQuestion.id === lastQuestion.id;
+    return quiz.currentQuestion.id === lastQuestion?.id;
   },
   moveToNextQuestion: async (id: string) => {
-    const quiz: Quiz = await client.quiz.findUnique({
+    const quiz: QuizWithRelations | null = await client.quiz.findUnique({
       where: {
         id,
       },
