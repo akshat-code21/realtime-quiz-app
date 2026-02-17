@@ -94,7 +94,7 @@ export function Landing() {
                         >
                             Engage your audience
                             <br />
-                            <span className="bg-gradient-to-r from-primary via-primary to-orange-400 bg-clip-text text-transparent">
+                            <span className="bg-linear-to-r from-primary via-primary to-orange-400 bg-clip-text text-transparent">
                                 in real time
                             </span>
                         </h1>
@@ -134,7 +134,7 @@ export function Landing() {
                     >
                         <div className="relative">
                             {/* Glow behind the preview */}
-                            <div className="absolute -inset-4 rounded-3xl bg-gradient-to-b from-primary/10 via-primary/5 to-transparent blur-2xl" />
+                            <div className="absolute -inset-4 rounded-3xl bg-linear-to-b from-primary/10 via-primary/5 to-transparent blur-2xl" />
 
                             <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-card shadow-2xl shadow-black/20">
                                 <div className="flex items-center gap-2 border-b border-border/60 px-5 py-3.5">
@@ -241,8 +241,8 @@ export function Landing() {
             <section ref={ctaRef} className="relative overflow-hidden border-t border-border/40 py-24 sm:py-32">
                 {/* Subtle background pattern */}
                 <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-                    <div className="absolute inset-0 bg-gradient-to-b from-muted/10 via-transparent to-muted/10" />
-                    <div className="absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.04] blur-[100px]" />
+                    <div className="absolute inset-0 bg-linear-to-b from-muted/10 via-transparent to-muted/10" />
+                    <div className="absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/4 blur-[100px]" />
                 </div>
 
                 <div className="relative mx-auto max-w-7xl px-6 lg:px-8">
@@ -326,7 +326,7 @@ interface FeatureCardProps {
 function FeatureCard({ icon: Icon, title, description, index, isVisible }: FeatureCardProps) {
     return (
         <div
-            className={`font-display group relative rounded-2xl border border-border/50 bg-card p-7 transition-all duration-500 hover:border-primary/20 hover:shadow-lg hover:shadow-primary/[0.04] hover:-translate-y-1 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+            className={`font-display group relative rounded-2xl border border-border/50 bg-card p-7 transition-all duration-500 hover:border-primary/20 hover:shadow-lg hover:shadow-primary/4 hover:-translate-y-1 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
                 }`}
             style={{ transitionDelay: `${index * 80}ms` }}
         >

@@ -55,7 +55,7 @@ export function Login() {
                         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                             <HugeiconsIcon
                                 icon={Quiz02Icon}
-                                size={20}
+                                size={24}
                                 color="currentColor"
                                 strokeWidth={1.5}
                             />
