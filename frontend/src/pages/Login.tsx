@@ -4,7 +4,8 @@ import { PublicLayout } from '@/layouts/PublicLayout';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useAuth } from '@/context/AuthContext';
-import { Zap } from 'lucide-react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Quiz02Icon } from '@hugeicons/core-free-icons';
 
 export function Login() {
     const navigate = useNavigate();
@@ -48,11 +49,16 @@ export function Login() {
 
     return (
         <PublicLayout variant="auth">
-            <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4 py-12">
+            <div className="font-display flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4 py-12">
                 <div className="w-full max-w-sm">
                     <div className="mb-8 text-center">
                         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                            <Zap className="h-5 w-5" />
+                            <HugeiconsIcon
+                                icon={Quiz02Icon}
+                                size={20}
+                                color="currentColor"
+                                strokeWidth={1.5}
+                            />
                         </div>
                         <h1 className="text-xl font-bold tracking-tight text-foreground">
                             Welcome back
@@ -62,7 +68,7 @@ export function Login() {
                         </p>
                     </div>
 
-                    <div className="rounded-2xl border border-border bg-card p-6">
+                    <div className="border border-border bg-card p-6">
                         <form onSubmit={handleSubmit} className="space-y-4">
                             <Input
                                 label="Email"

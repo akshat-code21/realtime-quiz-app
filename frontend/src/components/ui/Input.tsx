@@ -22,7 +22,7 @@ export function Input({ label, error, className, id, ...props }: InputProps) {
             <input
                 id={inputId}
                 className={cn(
-                    'input-field',
+                    'input-field rounded-none',
                     error && 'border-destructive focus:border-destructive focus:shadow-none',
                     className
                 )}

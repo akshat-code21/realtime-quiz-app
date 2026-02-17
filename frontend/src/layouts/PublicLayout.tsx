@@ -1,8 +1,9 @@
 import { Link, useLocation } from 'react-router-dom';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
-import { Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Quiz02Icon } from '@hugeicons/core-free-icons';
 
 interface PublicLayoutProps {
     children: ReactNode;
@@ -19,20 +20,24 @@ export function PublicLayout({ children, variant = 'landing' }: PublicLayoutProp
                 <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
                     <Link to="/" className="flex items-center gap-2 text-foreground">
                         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                            <Zap className="h-4 w-4" />
+                            <HugeiconsIcon
+                                icon={Quiz02Icon}
+                                size={20}
+                                color="currentColor"
+                                strokeWidth={1.5}
+                            />
                         </div>
-                        <span className="text-base font-bold tracking-tight">Quizly</span>
+                        <span className="font-display! text-base font-bold tracking-tight">Quizly</span>
                     </Link>
 
                     <div className="flex items-center gap-2">
-                        <ThemeToggle />
                         {!isAuth && (
                             <nav className="flex items-center gap-1">
                                 {location.pathname !== '/login' && (
                                     <Link
                                         to="/login"
                                         className={cn(
-                                            'rounded-xl px-4 py-2 text-sm font-medium transition-colors duration-150',
+                                            'font-display rounded-none px-4 py-2 text-sm font-medium transition-colors duration-150',
                                             'text-muted-foreground hover:text-foreground'
                                         )}
                                     >
@@ -42,13 +47,14 @@ export function PublicLayout({ children, variant = 'landing' }: PublicLayoutProp
                                 {location.pathname !== '/register' && (
                                     <Link
                                         to="/register"
-                                        className="rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity duration-150 hover:opacity-90"
+                                        className="font-display rounded-none bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity duration-150 hover:opacity-90"
                                     >
                                         Get Started
                                     </Link>
                                 )}
                             </nav>
                         )}
+                        <ThemeToggle />
                     </div>
                 </div>
             </header>

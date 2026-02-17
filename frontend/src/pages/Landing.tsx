@@ -3,7 +3,6 @@ import { PublicLayout } from '@/layouts/PublicLayout';
 import { Button } from '@/components/ui/Button';
 import { useInView } from '@/hooks/useInView';
 import {
-    Zap,
     Users,
     BarChart3,
     Clock,
@@ -13,10 +12,13 @@ import {
     CheckCircle2,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Quiz02Icon } from '@hugeicons/core-free-icons';
+import type { ReactNode } from 'react';
 
 const features = [
     {
-        icon: Zap,
+        icon: () => <HugeiconsIcon icon={Quiz02Icon} />,
         title: 'Instant Setup',
         description: 'Create interactive quizzes in seconds. No sign-up friction, no complicated editors.',
     },
@@ -84,18 +86,6 @@ export function Landing() {
                     className="mx-auto max-w-7xl px-6 pb-24 pt-24 sm:pt-32 lg:px-8 lg:pt-40"
                 >
                     <div className="mx-auto max-w-4xl text-center">
-                        {/* Badge */}
-                        <div
-                            className={`mb-8 inline-flex items-center gap-2 rounded-full border border-border/60 bg-muted/40 px-4 py-2 text-xs font-medium text-muted-foreground transition-all duration-700 ${heroInView ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
-                                }`}
-                        >
-                            <span className="relative flex h-1.5 w-1.5">
-                                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
-                                <span className="inline-flex h-1.5 w-1.5 rounded-full bg-success" />
-                            </span>
-                            Now in public beta
-                        </div>
-
                         {/* Headline */}
                         <h1
                             className={`font-display mb-6 text-5xl font-extrabold tracking-tight text-foreground sm:text-6xl lg:text-7xl transition-all duration-700 delay-100 ${heroInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
@@ -111,10 +101,10 @@ export function Landing() {
 
                         {/* Subheading */}
                         <p
-                            className={`mx-auto mb-12 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl transition-all duration-700 delay-200 ${heroInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+                            className={`font-display mx-auto mb-12 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl transition-all duration-700 delay-200 ${heroInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
                                 }`}
                         >
-                            Create interactive quizzes, polls, and word clouds. Share a code, get instant responses.
+                            Create interactive quizzes. Share a code, get instant responses.
                             The fastest way to turn passive audiences into active participants.
                         </p>
 
@@ -124,13 +114,13 @@ export function Landing() {
                                 }`}
                         >
                             <Link to="/register">
-                                <Button size="lg" className="px-8 text-base">
+                                <Button size="lg" className="font-display rounded-none px-4 py-2 text-base">
                                     Start Hosting
                                     <ArrowRight className="h-4 w-4" />
                                 </Button>
                             </Link>
                             <Link to="/join">
-                                <Button variant="secondary" size="lg" className="px-8 text-base">
+                                <Button variant="secondary" size="lg" className="font-display rounded-none px-4 py-2 text-base">
                                     Join a Quiz
                                 </Button>
                             </Link>
@@ -196,7 +186,7 @@ export function Landing() {
             </section>
 
             {/* Stats */}
-            <section ref={statsRef} className="relative border-y border-border/40 bg-muted/20">
+            <section ref={statsRef} className="font-display relative border-y border-border/40 bg-muted/20">
                 <div className="mx-auto grid max-w-7xl grid-cols-2 sm:grid-cols-4">
                     {stats.map((stat, idx) => (
                         <div
@@ -225,7 +215,7 @@ export function Landing() {
                             Everything you need to engage
                         </h2>
                         <p
-                            className={`text-lg text-muted-foreground transition-all duration-700 delay-100 ${featuresInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+                            className={`font-display text-lg text-muted-foreground transition-all duration-700 delay-100 ${featuresInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
                                 }`}
                         >
                             A complete toolkit for live interactive sessions — no complexity, no compromises.
@@ -265,19 +255,19 @@ export function Landing() {
                             <br />
                             your sessions?
                         </h2>
-                        <p className="mb-10 text-lg text-muted-foreground">
+                        <p className="font-display mb-10 text-lg text-muted-foreground">
                             Join thousands of educators, trainers, and speakers already using Quizly
                             to create unforgettable interactive experiences.
                         </p>
                         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
                             <Link to="/register">
-                                <Button size="lg" className="px-10 text-base">
+                                <Button size="lg" className="px-4 py-2 text-base">
                                     Get Started Free
                                     <ArrowRight className="h-4 w-4" />
                                 </Button>
                             </Link>
                         </div>
-                        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-muted-foreground">
+                        <div className="font-display mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-muted-foreground">
                             <span className="inline-flex items-center gap-1.5">
                                 <CheckCircle2 className="h-4 w-4 text-success" />
                                 Free to start
@@ -300,14 +290,19 @@ export function Landing() {
                 <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-6 sm:flex-row lg:px-8">
                     <div className="flex items-center gap-2.5 text-muted-foreground">
                         <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                            <Zap className="h-3 w-3" />
+                            <HugeiconsIcon
+                                icon={Quiz02Icon}
+                                size={16}
+                                color="currentColor"
+                                strokeWidth={1.5}
+                            />
                         </div>
                         <span className="font-display text-sm font-bold text-foreground">Quizly</span>
                     </div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="font-display text-xs text-muted-foreground">
                         &copy; {new Date().getFullYear()} Quizly. All rights reserved.
                     </p>
-                    <div className="flex gap-6 text-sm text-muted-foreground">
+                    <div className="font-display flex gap-6 text-sm text-muted-foreground">
                         <button className="cursor-pointer transition-colors duration-200 hover:text-foreground">Privacy</button>
                         <button className="cursor-pointer transition-colors duration-200 hover:text-foreground">Terms</button>
                         <button className="cursor-pointer transition-colors duration-200 hover:text-foreground">Contact</button>
@@ -321,7 +316,7 @@ export function Landing() {
 /* ===== Feature card with staggered animation ===== */
 
 interface FeatureCardProps {
-    icon: LucideIcon;
+    icon: LucideIcon | (() => ReactNode);
     title: string;
     description: string;
     index: number;
@@ -331,7 +326,7 @@ interface FeatureCardProps {
 function FeatureCard({ icon: Icon, title, description, index, isVisible }: FeatureCardProps) {
     return (
         <div
-            className={`group relative rounded-2xl border border-border/50 bg-card p-7 transition-all duration-500 hover:border-primary/20 hover:shadow-lg hover:shadow-primary/[0.04] hover:-translate-y-1 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+            className={`font-display group relative rounded-2xl border border-border/50 bg-card p-7 transition-all duration-500 hover:border-primary/20 hover:shadow-lg hover:shadow-primary/[0.04] hover:-translate-y-1 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
                 }`}
             style={{ transitionDelay: `${index * 80}ms` }}
         >

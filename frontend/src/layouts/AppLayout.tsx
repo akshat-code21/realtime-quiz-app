@@ -2,9 +2,11 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { Avatar } from '@/components/ui/Avatar';
 import { useAuth } from '@/context/AuthContext';
-import { Zap, LayoutDashboard, Plus, LogIn, LogOut } from 'lucide-react';
+import { LayoutDashboard, Plus, LogIn, LogOut } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useState, useRef, useEffect, type ReactNode } from 'react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Quiz02Icon } from '@hugeicons/core-free-icons';
 
 const navItems = [
     { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -44,7 +46,12 @@ export function AppLayout({ children }: AppLayoutProps) {
                 <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 lg:px-8">
                     <Link to="/dashboard" className="group flex items-center gap-2.5 text-foreground">
                         <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 group-hover:scale-110">
-                            <Zap className="h-4 w-4" />
+                            <HugeiconsIcon
+                                icon={Quiz02Icon}
+                                size={16}
+                                color="currentColor"
+                                strokeWidth={1.5}
+                            />
                         </div>
                         <span className="font-display text-lg font-bold tracking-tight">Quizly</span>
                     </Link>

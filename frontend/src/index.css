@@ -37,7 +37,7 @@
   --fg: #1a1a2e;
   --card: #ffffff;
   --card-fg: #1a1a2e;
-  --primary: #e85d3a;
+  --primary: #FF6900;
   --primary-fg: #ffffff;
   --muted: #f0f1f3;
   --muted-fg: #6b7280;
@@ -47,7 +47,7 @@
   --destructive: #dc2626;
   --success: #16a34a;
   --warning: #d97706;
-  --ring: #e85d3a;
+  --ring: #FF6900;
   --input: #e5e7eb;
   --surface: #ffffff;
   --surface-elevated: #f8f9fa;
@@ -58,7 +58,7 @@
   --fg: #e8e8ed;
   --card: #1a1a21;
   --card-fg: #e8e8ed;
-  --primary: #e85d3a;
+  --primary: #FF6900;
   --primary-fg: #ffffff;
   --muted: #25252d;
   --muted-fg: #8b8b9e;
@@ -68,7 +68,7 @@
   --destructive: #ef4444;
   --success: #22c55e;
   --warning: #f59e0b;
-  --ring: #e85d3a;
+  --ring: #FF6900;
   --input: #2a2a35;
   --surface: #16161c;
   --surface-elevated: #1e1e26;
