@@ -20,6 +20,7 @@
   --color-surface: var(--surface);
   --color-surface-elevated: var(--surface-elevated);
 
+  --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
 
@@ -93,6 +94,12 @@
 }
 
 @layer components {
+  .glass {
+    background-color: color-mix(in srgb, var(--bg) 85%, transparent);
+    backdrop-filter: blur(16px) saturate(1.8);
+    -webkit-backdrop-filter: blur(16px) saturate(1.8);
+  }
+
   .btn-primary {
     background-color: var(--primary);
     color: var(--primary-fg);

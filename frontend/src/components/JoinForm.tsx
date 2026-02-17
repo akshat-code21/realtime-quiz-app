@@ -1,77 +1,77 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
 import { useLoadingState } from '@/hooks/useLoadingState';
-import { mockQuizzes } from '@/data/mock';
 
 export function JoinForm() {
+    const navigate = useNavigate();
+    const { isLoading, withLoading } = useLoadingState(800);
+
     const [code, setCode] = useState('');
     const [name, setName] = useState('');
     const [error, setError] = useState('');
-    const { isLoading, withLoading } = useLoadingState(800);
-    const navigate = useNavigate();
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
         setError('');
 
         if (!code.trim()) {
-            setError('Enter a quiz code');
+            setError('Quiz code is required');
             return;
         }
         if (!name.trim()) {
-            setError('Enter your name');
+            setError('Your name is required');
+            return;
+        }
+        if (code.trim().length !== 6) {
+            setError('Quiz code must be 6 characters');
             return;
         }
 
         await withLoading(() => {
-            const quiz = mockQuizzes.find(
-                (q) => q.code.toLowerCase() === code.trim().toLowerCase()
-            );
-            if (!quiz) {
-                setError('Quiz not found. Check the code and try again.');
-                return;
-            }
-            navigate(`/quiz/${quiz.id}/live?participant=${encodeURIComponent(name.trim())}`);
+            // Mock: navigate to the first mock quiz
+            navigate('/quiz/quiz-1');
         });
     }
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
             <Input
                 label="Quiz Code"
-                placeholder="e.g. JS2024"
+                placeholder="e.g. ABC123"
                 value={code}
                 onChange={(e) => {
                     setCode(e.target.value.toUpperCase());
                     setError('');
                 }}
-                maxLength={8}
-                className="text-center font-mono text-lg tracking-widest"
-                autoComplete="off"
+                className="text-center font-mono text-lg tracking-[0.25em] uppercase"
+                maxLength={6}
+                autoFocus
             />
             <Input
                 label="Your Name"
-                placeholder="Enter your display name"
+                placeholder="How should we call you?"
                 value={name}
                 onChange={(e) => {
                     setName(e.target.value);
                     setError('');
                 }}
-                maxLength={30}
             />
+
             {error && (
-                <p className="text-sm text-destructive">{error}</p>
+                <div className="animate-fade-in rounded-xl bg-destructive/5 border border-destructive/20 px-4 py-3">
+                    <p className="text-sm text-destructive">{error}</p>
+                </div>
             )}
+
             <Button
                 type="submit"
-                variant="primary"
                 size="lg"
                 isLoading={isLoading}
                 className="w-full"
             >
-                Join Quiz
+                Join Session
             </Button>
         </form>
     );

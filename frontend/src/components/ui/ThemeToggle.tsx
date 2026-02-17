@@ -7,13 +7,13 @@ export function ThemeToggle() {
     return (
         <button
             onClick={toggleTheme}
-            className="cursor-pointer relative flex h-9 w-9 items-center justify-center rounded-xl bg-muted text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground transition-all duration-200 hover:bg-muted hover:text-foreground cursor-pointer"
+            aria-label="Toggle theme"
         >
             {theme === 'dark' ? (
-                <Sun className="h-4 w-4" />
+                <Sun className="h-4 w-4 transition-transform duration-300 hover:rotate-45" />
             ) : (
-                <Moon className="h-4 w-4" />
+                <Moon className="h-4 w-4 transition-transform duration-300 hover:-rotate-12" />
             )}
         </button>
     );

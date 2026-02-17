@@ -96,12 +96,12 @@ export function LiveQuiz() {
     if (!quiz) {
         return (
             <AppLayout>
-                <div className="flex flex-col items-center justify-center pt-20 text-center">
-                    <h2 className="text-lg font-semibold text-foreground">Quiz not found</h2>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                <div className="animate-fade-in-up flex flex-col items-center justify-center pt-24 text-center">
+                    <h2 className="font-display text-xl font-bold text-foreground">Quiz not found</h2>
+                    <p className="mt-2 text-sm text-muted-foreground">
                         This quiz doesn't exist or has been removed.
                     </p>
-                    <Button variant="secondary" className="mt-4" onClick={() => navigate('/dashboard')}>
+                    <Button variant="secondary" className="mt-6" onClick={() => navigate('/dashboard')}>
                         <ArrowLeft className="h-4 w-4" />
                         Back to Dashboard
                     </Button>
@@ -113,30 +113,33 @@ export function LiveQuiz() {
     if (phase === 'lobby') {
         return (
             <AppLayout>
-                <div className="mx-auto max-w-lg pt-8 text-center">
-                    <Badge variant="success" className="mb-4">
-                        Ready to start
-                    </Badge>
-                    <h1 className="mb-2 text-2xl font-bold tracking-tight text-foreground">
-                        {quiz.title}
-                    </h1>
-                    <p className="mb-2 text-sm text-muted-foreground">{quiz.description}</p>
-                    <p className="mb-8 font-mono text-xs tracking-widest text-muted-foreground/60">
-                        Code: {quiz.code}
-                    </p>
+                <div className="mx-auto max-w-lg pt-10 text-center">
+                    <div className="animate-fade-in-up">
+                        <Badge variant="success" className="mb-5">
+                            Ready to start
+                        </Badge>
+                        <h1 className="font-display mb-3 text-3xl font-bold tracking-tight text-foreground">
+                            {quiz.title}
+                        </h1>
+                        <p className="mb-2 text-sm text-muted-foreground">{quiz.description}</p>
+                        <p className="mb-10 font-mono text-xs tracking-[0.3em] text-muted-foreground/50">
+                            Code: {quiz.code}
+                        </p>
+                    </div>
 
-                    <div className="card mb-8">
-                        <div className="mb-3 flex items-center justify-between">
-                            <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                                <Users className="h-3 w-3" />
+                    <div className="animate-fade-in-up card-elevated mb-10" style={{ animationDelay: '100ms' }}>
+                        <div className="mb-4 flex items-center justify-between">
+                            <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                                <Users className="h-3.5 w-3.5" />
                                 Participants ({mockParticipants.length})
                             </span>
                         </div>
-                        <div className="flex flex-wrap gap-2">
-                            {mockParticipants.map((p) => (
+                        <div className="flex flex-wrap gap-2.5">
+                            {mockParticipants.map((p, idx) => (
                                 <div
                                     key={p.id}
-                                    className="flex items-center gap-2 rounded-xl bg-muted px-3 py-1.5"
+                                    className="animate-scale-in flex items-center gap-2 rounded-xl bg-muted/60 px-3 py-2"
+                                    style={{ animationDelay: `${200 + idx * 50}ms` }}
                                 >
                                     <Avatar name={p.name} size="sm" />
                                     <span className="text-xs font-medium text-foreground">
@@ -147,8 +150,8 @@ export function LiveQuiz() {
                         </div>
                     </div>
 
-                    <div className="flex flex-col items-center gap-3">
-                        <Button size="lg" onClick={startQuiz} className="px-12">
+                    <div className="animate-fade-in-up flex flex-col items-center gap-4" style={{ animationDelay: '200ms' }}>
+                        <Button size="lg" onClick={startQuiz} className="px-14">
                             Start Quiz
                         </Button>
                         <span className="text-xs text-muted-foreground">
@@ -167,34 +170,37 @@ export function LiveQuiz() {
     if (phase === 'finished') {
         return (
             <AppLayout>
-                <div className="mx-auto max-w-lg pt-12 text-center">
-                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                        <Trophy className="h-8 w-8" />
+                <div className="mx-auto max-w-lg pt-16 text-center">
+                    <div className="animate-scale-in mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-primary/10 text-primary shadow-lg shadow-primary/10">
+                        <Trophy className="h-10 w-10" />
                     </div>
-                    <h1 className="mb-2 text-2xl font-bold tracking-tight text-foreground">
+                    <h1 className="animate-fade-in-up font-display mb-3 text-3xl font-bold tracking-tight text-foreground">
                         Quiz Complete!
                     </h1>
-                    <p className="mb-1 text-sm text-muted-foreground">
+                    <p className="animate-fade-in-up mb-1 text-sm text-muted-foreground" style={{ animationDelay: '50ms' }}>
                         You scored
                     </p>
-                    <p className="mb-8 text-4xl font-bold text-primary">{score}</p>
+                    <p className="animate-fade-in-up font-display mb-10 text-5xl font-bold text-primary" style={{ animationDelay: '100ms' }}>
+                        {score}
+                    </p>
 
-                    <div className="card mb-8">
-                        <h3 className="mb-3 text-sm font-semibold text-foreground">Leaderboard</h3>
-                        <div className="space-y-2">
+                    <div className="animate-fade-in-up card-elevated mb-10" style={{ animationDelay: '150ms' }}>
+                        <h3 className="mb-4 text-sm font-semibold text-foreground">Leaderboard</h3>
+                        <div className="space-y-2.5">
                             {mockParticipants
                                 .sort((a, b) => b.score - a.score)
                                 .slice(0, 5)
                                 .map((p, idx) => (
                                     <div
                                         key={p.id}
-                                        className="flex items-center gap-3 rounded-xl bg-muted/50 px-3 py-2"
+                                        className="animate-fade-in-up flex items-center gap-3 rounded-xl bg-muted/40 px-4 py-3"
+                                        style={{ animationDelay: `${200 + idx * 60}ms` }}
                                     >
                                         <span
                                             className={cn(
-                                                'flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold',
+                                                'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold',
                                                 idx === 0
-                                                    ? 'bg-primary text-primary-foreground'
+                                                    ? 'bg-primary text-primary-foreground shadow-sm shadow-primary/30'
                                                     : 'bg-muted text-muted-foreground'
                                             )}
                                         >
@@ -204,7 +210,7 @@ export function LiveQuiz() {
                                         <span className="flex-1 text-left text-sm font-medium text-foreground">
                                             {p.name}
                                         </span>
-                                        <span className="text-sm font-semibold text-foreground">
+                                        <span className="font-mono text-sm font-bold text-foreground">
                                             {p.score}
                                         </span>
                                     </div>
@@ -212,7 +218,7 @@ export function LiveQuiz() {
                         </div>
                     </div>
 
-                    <div className="flex items-center justify-center gap-3">
+                    <div className="animate-fade-in-up flex items-center justify-center gap-3" style={{ animationDelay: '400ms' }}>
                         <Button variant="secondary" onClick={() => navigate('/dashboard')}>
                             Dashboard
                         </Button>
@@ -226,17 +232,19 @@ export function LiveQuiz() {
     }
 
     // Question / Revealed phase
+    const timerPercentage = currentQuestion ? (timeRemaining / currentQuestion.timeLimit) * 100 : 0;
+
     return (
         <AppLayout>
             <div className="mx-auto max-w-2xl">
                 {/* Progress bar */}
-                <div className="mb-6 flex items-center gap-3">
-                    <span className="text-xs font-medium text-muted-foreground">
+                <div className="animate-fade-in-down mb-8 flex items-center gap-3">
+                    <span className="text-xs font-semibold text-muted-foreground">
                         {currentIndex + 1}/{quiz.questions.length}
                     </span>
-                    <div className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
                         <div
-                            className="h-full rounded-full bg-primary transition-all duration-300"
+                            className="h-full rounded-full bg-primary transition-all duration-500 ease-out"
                             style={{
                                 width: `${((currentIndex + 1) / quiz.questions.length) * 100}%`,
                             }}
@@ -245,41 +253,68 @@ export function LiveQuiz() {
                 </div>
 
                 {/* Timer */}
-                <div className="mb-8 flex items-center justify-center">
-                    <div
-                        className={cn(
-                            'flex items-center gap-2 rounded-xl px-4 py-2',
-                            timeRemaining <= 5 && phase === 'question'
-                                ? 'bg-destructive/10 text-destructive'
-                                : 'bg-muted text-muted-foreground'
-                        )}
-                    >
-                        <Clock className="h-4 w-4" />
-                        <span className="text-lg font-bold tabular-nums">
-                            {timeRemaining}s
-                        </span>
+                <div className="animate-fade-in mb-10 flex items-center justify-center">
+                    <div className="relative">
+                        {/* Circular timer background */}
+                        <svg className="h-20 w-20 -rotate-90" viewBox="0 0 80 80">
+                            <circle
+                                cx="40"
+                                cy="40"
+                                r="36"
+                                fill="none"
+                                stroke="var(--muted)"
+                                strokeWidth="4"
+                            />
+                            <circle
+                                cx="40"
+                                cy="40"
+                                r="36"
+                                fill="none"
+                                stroke={timeRemaining <= 5 && phase === 'question' ? 'var(--destructive)' : 'var(--primary)'}
+                                strokeWidth="4"
+                                strokeLinecap="round"
+                                strokeDasharray={`${2 * Math.PI * 36}`}
+                                strokeDashoffset={`${2 * Math.PI * 36 * (1 - timerPercentage / 100)}`}
+                                className="transition-all duration-1000 ease-linear"
+                            />
+                        </svg>
+                        <div className="absolute inset-0 flex items-center justify-center">
+                            <div className="flex items-center gap-1">
+                                <Clock className="h-3.5 w-3.5 text-muted-foreground" />
+                                <span
+                                    className={cn(
+                                        'font-display text-xl font-bold tabular-nums',
+                                        timeRemaining <= 5 && phase === 'question'
+                                            ? 'text-destructive'
+                                            : 'text-foreground'
+                                    )}
+                                >
+                                    {timeRemaining}
+                                </span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 {/* Question */}
                 {currentQuestion && (
-                    <div className="space-y-6">
-                        <div className="text-center">
-                            <Badge variant="outline" className="mb-3">
+                    <div className="space-y-8">
+                        <div className="animate-fade-in-up text-center">
+                            <Badge variant="outline" className="mb-4">
                                 {currentQuestion.type === 'mcq'
                                     ? 'Multiple Choice'
                                     : currentQuestion.type === 'poll'
                                         ? 'Poll'
                                         : 'Word Cloud'}
                             </Badge>
-                            <h2 className="text-xl font-bold text-foreground">
+                            <h2 className="font-display text-2xl font-bold text-foreground">
                                 {currentQuestion.title}
                             </h2>
                         </div>
 
                         {currentQuestion.type === 'word-cloud' ? (
-                            <div className="mx-auto max-w-md">
-                                <div className="card text-center">
+                            <div className="animate-fade-in-up mx-auto max-w-md" style={{ animationDelay: '100ms' }}>
+                                <div className="card-elevated text-center p-8">
                                     <input
                                         placeholder="Type your answer..."
                                         className="input-field text-center text-lg"
@@ -291,31 +326,36 @@ export function LiveQuiz() {
                                         }}
                                     />
                                     {phase === 'question' && (
-                                        <p className="mt-2 text-xs text-muted-foreground">
+                                        <p className="mt-3 text-xs text-muted-foreground">
                                             Press Enter to submit
                                         </p>
                                     )}
                                 </div>
                             </div>
                         ) : (
-                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                                 {currentQuestion.options.map((option, idx) => (
-                                    <QuestionOption
+                                    <div
                                         key={option.id}
-                                        option={option}
-                                        index={idx}
-                                        isSelected={selectedOption === option.id}
-                                        isRevealed={phase === 'revealed'}
-                                        disabled={phase === 'revealed' || !!selectedOption}
-                                        onSelect={handleSelectOption}
-                                    />
+                                        className="animate-fade-in-up"
+                                        style={{ animationDelay: `${idx * 60 + 100}ms` }}
+                                    >
+                                        <QuestionOption
+                                            option={option}
+                                            index={idx}
+                                            isSelected={selectedOption === option.id}
+                                            isRevealed={phase === 'revealed'}
+                                            disabled={phase === 'revealed' || !!selectedOption}
+                                            onSelect={handleSelectOption}
+                                        />
+                                    </div>
                                 ))}
                             </div>
                         )}
 
                         {/* Next / Finish */}
                         {phase === 'revealed' && (
-                            <div className="flex justify-center pt-2">
+                            <div className="animate-fade-in-up flex justify-center pt-4">
                                 <Button onClick={handleNext} size="lg">
                                     {isLastQuestion ? (
                                         <>

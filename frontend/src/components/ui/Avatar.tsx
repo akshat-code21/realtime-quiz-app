@@ -7,34 +7,28 @@ interface AvatarProps {
     className?: string;
 }
 
+const sizeClasses: Record<NonNullable<AvatarProps['size']>, string> = {
+    sm: 'h-7 w-7 text-[10px]',
+    md: 'h-9 w-9 text-xs',
+    lg: 'h-12 w-12 text-sm',
+};
+
+function getAvatarColor(name: string): string {
+    const hash = name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    const hue = hash % 360;
+    return `hsl(${hue}, 55%, 55%)`;
+}
+
 export function Avatar({ name, size = 'md', className }: AvatarProps) {
-    const sizes = {
-        sm: 'h-7 w-7 text-[10px]',
-        md: 'h-9 w-9 text-xs',
-        lg: 'h-12 w-12 text-sm',
-    };
-
-    const colors = [
-        'bg-orange-500/15 text-orange-400',
-        'bg-blue-500/15 text-blue-400',
-        'bg-green-500/15 text-green-400',
-        'bg-purple-500/15 text-purple-400',
-        'bg-pink-500/15 text-pink-400',
-        'bg-yellow-500/15 text-yellow-400',
-        'bg-cyan-500/15 text-cyan-400',
-        'bg-red-500/15 text-red-400',
-    ];
-
-    const colorIndex = name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) % colors.length;
-
     return (
         <div
             className={cn(
-                'inline-flex shrink-0 items-center justify-center rounded-xl font-semibold',
-                sizes[size],
-                colors[colorIndex],
+                'flex shrink-0 items-center justify-center rounded-xl font-bold text-white transition-transform duration-200',
+                sizeClasses[size],
                 className
             )}
+            style={{ backgroundColor: getAvatarColor(name) }}
+            aria-label={name}
         >
             {getInitials(name)}
         </div>

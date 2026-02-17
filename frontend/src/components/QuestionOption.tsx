@@ -8,10 +8,10 @@ interface QuestionOptionProps {
     isSelected: boolean;
     isRevealed: boolean;
     disabled: boolean;
-    onSelect: (id: string) => void;
+    onSelect: (optionId: string) => void;
 }
 
-const optionLabels = ['A', 'B', 'C', 'D', 'E', 'F'];
+const optionLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 export function QuestionOption({
     option,
@@ -21,48 +21,68 @@ export function QuestionOption({
     disabled,
     onSelect,
 }: QuestionOptionProps) {
-    const isCorrect = option.isCorrect;
-    const showCorrect = isRevealed && isCorrect;
-    const showIncorrect = isRevealed && isSelected && !isCorrect;
+    const isCorrect = isRevealed && option.isCorrect;
+    const isWrong = isRevealed && isSelected && !option.isCorrect;
 
     return (
         <button
             onClick={() => onSelect(option.id)}
             disabled={disabled}
             className={cn(
-                'group relative flex items-center gap-3 rounded-2xl border p-4 text-left transition-all duration-200',
-                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                !isRevealed && !isSelected && 'border-border bg-card hover:border-primary/30 hover:bg-accent cursor-pointer',
-                !isRevealed && isSelected && 'border-primary bg-primary/5',
-                showCorrect && 'border-success bg-success/5',
-                showIncorrect && 'border-destructive bg-destructive/5',
-                isRevealed && !isSelected && !isCorrect && 'border-border bg-card opacity-50',
-                disabled && !isRevealed && 'cursor-not-allowed opacity-60'
+                'group relative flex w-full items-center gap-4 rounded-2xl border p-5 text-left transition-all duration-300 cursor-pointer',
+                // Default state
+                !isRevealed &&
+                !isSelected &&
+                'border-border bg-card hover:border-primary/30 hover:bg-primary/[0.03] hover:shadow-md hover:shadow-primary/[0.04] hover:-translate-y-0.5',
+                // Selected but not revealed
+                isSelected &&
+                !isRevealed &&
+                'border-primary/40 bg-primary/[0.06] shadow-md shadow-primary/[0.06]',
+                // Correct
+                isCorrect && 'border-success/40 bg-success/[0.06]',
+                // Wrong
+                isWrong && 'border-destructive/40 bg-destructive/[0.06]',
+                // Revealed & not selected & not correct
+                isRevealed && !isSelected && !option.isCorrect && 'border-border/50 bg-muted/30 opacity-50',
+                // Disabled
+                disabled && !isRevealed && 'cursor-not-allowed opacity-70'
             )}
         >
+            {/* Letter badge */}
             <span
                 className={cn(
-                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold transition-colors duration-200',
-                    !isRevealed && !isSelected && 'bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary',
-                    !isRevealed && isSelected && 'bg-primary text-primary-foreground',
-                    showCorrect && 'bg-success text-white',
-                    showIncorrect && 'bg-destructive text-white',
-                    isRevealed && !isSelected && !isCorrect && 'bg-muted text-muted-foreground'
+                    'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold transition-all duration-300',
+                    isCorrect
+                        ? 'bg-success text-white shadow-sm shadow-success/30'
+                        : isWrong
+                            ? 'bg-destructive text-white shadow-sm shadow-destructive/30'
+                            : isSelected
+                                ? 'bg-primary text-primary-foreground shadow-sm shadow-primary/30'
+                                : 'bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary'
                 )}
             >
-                {isRevealed ? (
-                    showCorrect ? (
-                        <Check className="h-3.5 w-3.5" />
-                    ) : showIncorrect ? (
-                        <X className="h-3.5 w-3.5" />
-                    ) : (
-                        optionLabels[index]
-                    )
+                {isCorrect ? (
+                    <Check className="h-4 w-4" />
+                ) : isWrong ? (
+                    <X className="h-4 w-4" />
                 ) : (
-                    optionLabels[index]
+                    optionLetters[index] ?? index + 1
                 )}
             </span>
-            <span className="text-sm font-medium text-foreground">{option.text}</span>
+
+            {/* Text */}
+            <span
+                className={cn(
+                    'flex-1 text-sm font-medium transition-colors duration-200',
+                    isCorrect
+                        ? 'text-success'
+                        : isWrong
+                            ? 'text-destructive'
+                            : 'text-foreground'
+                )}
+            >
+                {option.text}
+            </span>
         </button>
     );
 }

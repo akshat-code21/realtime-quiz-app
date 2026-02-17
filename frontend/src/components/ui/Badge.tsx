@@ -1,25 +1,27 @@
 import { cn } from '@/lib/utils';
+import type { ReactNode } from 'react';
 
 interface BadgeProps {
-    children: React.ReactNode;
-    variant?: 'default' | 'success' | 'warning' | 'destructive' | 'outline';
+    children: ReactNode;
+    variant?: 'default' | 'success' | 'warning' | 'destructive' | 'outline' | 'primary';
     className?: string;
 }
 
-export function Badge({ children, variant = 'default', className }: BadgeProps) {
-    const variants = {
-        default: 'bg-primary/10 text-primary',
-        success: 'bg-success/10 text-success',
-        warning: 'bg-warning/10 text-warning',
-        destructive: 'bg-destructive/10 text-destructive',
-        outline: 'border border-border text-muted-foreground',
-    };
+const variantStyles: Record<NonNullable<BadgeProps['variant']>, string> = {
+    default: 'bg-muted text-foreground border-border',
+    success: 'bg-success/10 text-success border-success/20',
+    warning: 'bg-warning/10 text-warning border-warning/20',
+    destructive: 'bg-destructive/10 text-destructive border-destructive/20',
+    primary: 'bg-primary/10 text-primary border-primary/20',
+    outline: 'bg-transparent text-muted-foreground border-border',
+};
 
+export function Badge({ children, variant = 'default', className }: BadgeProps) {
     return (
         <span
             className={cn(
-                'inline-flex items-center rounded-lg px-2.5 py-0.5 text-xs font-medium',
-                variants[variant],
+                'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold',
+                variantStyles[variant],
                 className
             )}
         >
