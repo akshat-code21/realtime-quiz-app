@@ -1,18 +1,15 @@
-import { Navbar } from '@/components/Navbar'
+import { Navbar } from '@/components/Navbar';
+import type { ReactNode } from 'react';
 
 interface LayoutProps {
-  children: React.ReactNode
+    children: ReactNode;
 }
 
-const Layout = ({ children }: LayoutProps) => {
-  return (
-    <div className="min-h-screen bg-white dark:bg-dark text-foreground-light dark:text-dark-primary">
-      <Navbar />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {children}
-      </main>
-    </div>
-  )
+export function Layout({ children }: LayoutProps) {
+    return (
+        <div className="min-h-screen bg-background text-foreground">
+            <Navbar />
+            <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">{children}</main>
+        </div>
+    );
 }
-
-export { Layout }

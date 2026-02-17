@@ -1,58 +1,67 @@
-import { forwardRef } from 'react'
-import { cn } from '@/lib/utils'
+import { cn } from '@/lib/utils';
+import type { ReactNode, ButtonHTMLAttributes } from 'react';
 
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger'
-  size?: 'sm' | 'md' | 'lg'
-  isLoading?: boolean
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+    variant?: 'primary' | 'secondary' | 'ghost' | 'destructive';
+    size?: 'sm' | 'md' | 'lg';
+    children: ReactNode;
+    isLoading?: boolean;
 }
 
-const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  (
-    {
-      className,
-      variant = 'primary',
-      size = 'md',
-      disabled,
-      isLoading,
-      children,
-      ...props
-    },
-    ref
-  ) => {
+export function Button({
+    variant = 'primary',
+    size = 'md',
+    children,
+    className,
+    isLoading,
+    disabled,
+    ...props
+}: ButtonProps) {
     const baseStyles =
-      'font-medium rounded-xl transition-all duration-250 inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
+        'inline-flex items-center justify-center font-medium transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
 
     const variants = {
-      primary: 'bg-accent-primary hover:bg-accent-primary/90 text-white dark:text-white',
-      secondary:
-        'bg-gray-100 hover:bg-gray-200 dark:bg-dark-secondary dark:hover:bg-dark-secondary/80 text-foreground-light dark:text-dark-primary',
-      outline:
-        'border border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-dark-secondary text-foreground-light dark:text-dark-primary',
-      ghost: 'hover:bg-gray-100 dark:hover:bg-dark-secondary text-foreground-light dark:text-dark-primary',
-      danger: 'bg-red-500 hover:bg-red-600 text-white dark:text-white',
-    }
+        primary: 'bg-primary text-primary-foreground hover:opacity-90 active:scale-[0.98]',
+        secondary:
+            'bg-muted text-foreground border border-border hover:bg-accent active:scale-[0.98]',
+        ghost: 'bg-transparent text-foreground hover:bg-muted active:scale-[0.98]',
+        destructive: 'bg-destructive text-white hover:opacity-90 active:scale-[0.98]',
+    };
 
     const sizes = {
-      sm: 'px-3 py-2 text-sm',
-      md: 'px-4 py-2.5 text-base',
-      lg: 'px-6 py-3 text-lg',
-    }
+        sm: 'h-8 px-3 text-xs rounded-lg gap-1.5',
+        md: 'h-10 px-5 text-sm rounded-xl gap-2',
+        lg: 'h-12 px-7 text-base rounded-xl gap-2.5',
+    };
 
     return (
-      <button
-        ref={ref}
-        className={cn(baseStyles, variants[variant], sizes[size], className)}
-        disabled={disabled || isLoading}
-        {...props}
-      >
-        {isLoading && <span className="animate-spin">⏳</span>}
-        {children}
-      </button>
-    )
-  }
-)
-
-Button.displayName = 'Button'
-
-export { Button }
+        <button
+            className={cn(baseStyles, variants[variant], sizes[size], className)}
+            disabled={disabled || isLoading}
+            {...props}
+        >
+            {isLoading ? (
+                <svg
+                    className="h-4 w-4 animate-spin"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                >
+                    <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                    />
+                    <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                    />
+                </svg>
+            ) : null}
+            {children}
+        </button>
+    );
+}

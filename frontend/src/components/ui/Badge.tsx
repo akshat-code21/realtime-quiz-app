@@ -1,27 +1,29 @@
-import { cn } from '@/lib/utils'
+import { cn } from '@/lib/utils';
 
-interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  variant?: 'primary' | 'secondary' | 'success' | 'warning' | 'danger'
-  size?: 'sm' | 'md'
+interface BadgeProps {
+    children: React.ReactNode;
+    variant?: 'default' | 'success' | 'warning' | 'destructive' | 'outline';
+    className?: string;
 }
 
-const Badge = ({ className, variant = 'primary', size = 'md', ...props }: BadgeProps) => {
-  const variants = {
-    primary: 'bg-accent-primary/10 text-accent-primary dark:bg-accent-primary/20 dark:text-accent-primary',
-    secondary: 'bg-gray-100 text-gray-700 dark:bg-dark-secondary dark:text-dark-secondary',
-    success: 'bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400',
-    warning: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-950 dark:text-yellow-400',
-    danger: 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-400',
-  }
+export function Badge({ children, variant = 'default', className }: BadgeProps) {
+    const variants = {
+        default: 'bg-primary/10 text-primary',
+        success: 'bg-success/10 text-success',
+        warning: 'bg-warning/10 text-warning',
+        destructive: 'bg-destructive/10 text-destructive',
+        outline: 'border border-border text-muted-foreground',
+    };
 
-  const sizes = {
-    sm: 'px-2.5 py-1 text-xs font-medium rounded-md',
-    md: 'px-3 py-1.5 text-sm font-medium rounded-lg',
-  }
-
-  return (
-    <span className={cn(variants[variant], sizes[size], className)} {...props} />
-  )
+    return (
+        <span
+            className={cn(
+                'inline-flex items-center rounded-lg px-2.5 py-0.5 text-xs font-medium',
+                variants[variant],
+                className
+            )}
+        >
+            {children}
+        </span>
+    );
 }
-
-export { Badge }

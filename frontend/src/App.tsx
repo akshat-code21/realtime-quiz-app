@@ -1,34 +1,90 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
-import { ThemeProvider } from '@/context/ThemeContext'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { ThemeProvider } from '@/context/ThemeContext';
+import { AuthProvider } from '@/context/AuthContext';
+import { ProtectedRoute } from '@/components/ProtectedRoute';
+import { GuestRoute } from '@/components/GuestRoute';
 
-// Pages
-import { Home } from '@/pages/Home'
-import { HostDashboard } from '@/pages/host/Dashboard'
-import { HostQuiz } from '@/pages/host/Quiz'
-import { ParticipantJoin } from '@/pages/participant/Join'
-import { ParticipantQuiz } from '@/pages/participant/Quiz'
+import { Landing } from '@/pages/Landing';
+import { Login } from '@/pages/Login';
+import { Register } from '@/pages/Register';
+import { HostDashboard } from '@/pages/HostDashboard';
+import { CreateQuiz } from '@/pages/CreateQuiz';
+import { JoinQuiz } from '@/pages/JoinQuiz';
+import { LiveQuiz } from '@/pages/LiveQuiz';
+import { QuizResults } from '@/pages/QuizResults';
 
-function App() {
+export default function App() {
   return (
-    <ThemeProvider>
-      <Router>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          
-          {/* Host Routes */}
-          <Route path="/host/dashboard" element={<HostDashboard />} />
-          <Route path="/host/quiz/:quizId" element={<HostQuiz />} />
-          
-          {/* Participant Routes */}
-          <Route path="/participant/join" element={<ParticipantJoin />} />
-          <Route path="/participant/quiz/:quizId" element={<ParticipantQuiz />} />
-          
-          {/* Fallback */}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Router>
-    </ThemeProvider>
-  )
-}
+    <BrowserRouter>
+      <ThemeProvider>
+        <AuthProvider>
+          <Routes>
+            {/* Public routes */}
+            <Route path="/" element={<Landing />} />
+            <Route
+              path="/login"
+              element={
+                <GuestRoute>
+                  <Login />
+                </GuestRoute>
+              }
+            />
+            <Route
+              path="/register"
+              element={
+                <GuestRoute>
+                  <Register />
+                </GuestRoute>
+              }
+            />
 
-export default App
+            {/* Protected routes */}
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <HostDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/create"
+              element={
+                <ProtectedRoute>
+                  <CreateQuiz />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/join"
+              element={
+                <ProtectedRoute>
+                  <JoinQuiz />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/quiz/:id/live"
+              element={
+                <ProtectedRoute>
+                  <LiveQuiz />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/quiz/:id/results"
+              element={
+                <ProtectedRoute>
+                  <QuizResults />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Catch-all redirect */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </AuthProvider>
+      </ThemeProvider>
+    </BrowserRouter>
+  );
+}

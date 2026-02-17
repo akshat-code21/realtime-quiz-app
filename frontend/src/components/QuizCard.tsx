@@ -1,71 +1,86 @@
-import { Link } from 'react-router-dom'
-import { Card, CardBody } from '@/components/ui/Card'
-import { Badge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
-import { Quiz } from '@/types'
-import { Play, Users, Code } from 'lucide-react'
+import { useNavigate } from 'react-router-dom';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import type { Quiz } from '@/types';
+import { formatDate, pluralize } from '@/lib/utils';
+import { Users, Clock, Play, Pencil, BarChart3 } from 'lucide-react';
 
 interface QuizCardProps {
-  quiz: Quiz
-  onJoin?: (quizCode: string) => void
-  isHost?: boolean
+    quiz: Quiz;
 }
 
-const QuizCard = ({ quiz, onJoin, isHost }: QuizCardProps) => {
-  return (
-    <Card interactive className="overflow-hidden hover:border-accent-primary dark:hover:border-accent-primary">
-      <CardBody className="space-y-4">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex-1">
-            <h3 className="text-lg font-semibold text-foreground-light dark:text-dark-primary line-clamp-2">
-              {quiz.title}
-            </h3>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1 line-clamp-1">
-              {quiz.description}
-            </p>
-          </div>
-          <Badge variant={quiz.isLive ? 'success' : 'secondary'}>
-            {quiz.isLive ? 'Live' : 'Offline'}
-          </Badge>
-        </div>
+export function QuizCard({ quiz }: QuizCardProps) {
+    const navigate = useNavigate();
 
-        <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-          <span>Host: {quiz.host}</span>
-        </div>
+    const statusConfig = {
+        draft: { label: 'Draft', variant: 'outline' as const },
+        live: { label: 'Live', variant: 'success' as const },
+        completed: { label: 'Completed', variant: 'default' as const },
+    };
 
-        <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400 py-3 border-t border-border-light dark:border-border-dark">
-          <div className="flex items-center gap-1">
-            <Play className="w-4 h-4" />
-            <span>{quiz.questions.length} Questions</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <Code className="w-4 h-4" />
-            <span className="font-mono">{quiz.code}</span>
-          </div>
-        </div>
+    const status = statusConfig[quiz.status];
 
-        <div className="flex gap-2">
-          {isHost ? (
-            <Link to={`/host/quiz/${quiz.id}`} className="flex-1">
-              <Button size="md" className="w-full">
-                <Play className="w-4 h-4" />
-                Start Quiz
-              </Button>
-            </Link>
-          ) : (
-            <Button
-              size="md"
-              className="flex-1"
-              onClick={() => onJoin?.(quiz.code)}
-            >
-              <Users className="w-4 h-4" />
-              Join Quiz
-            </Button>
-          )}
+    function handleAction() {
+        if (quiz.status === 'draft') {
+            navigate(`/quiz/${quiz.id}/live`);
+        } else if (quiz.status === 'live') {
+            navigate(`/quiz/${quiz.id}/live`);
+        } else {
+            navigate(`/quiz/${quiz.id}/results`);
+        }
+    }
+
+    return (
+        <div className="card group transition-all duration-200 hover:border-primary/20 hover:shadow-sm">
+            <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0 flex-1">
+                    <div className="mb-1 flex items-center gap-2">
+                        <h3 className="truncate text-base font-semibold text-foreground">
+                            {quiz.title}
+                        </h3>
+                        <Badge variant={status.variant}>{status.label}</Badge>
+                    </div>
+                    <p className="mb-3 line-clamp-2 text-sm text-muted-foreground">
+                        {quiz.description}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                        <span className="inline-flex items-center gap-1">
+                            <Clock className="h-3 w-3" />
+                            {formatDate(quiz.createdAt)}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                            <Users className="h-3 w-3" />
+                            {quiz.participantCount} {pluralize(quiz.participantCount, 'participant')}
+                        </span>
+                        <span className="font-mono text-xs tracking-wide text-muted-foreground/70">
+                            #{quiz.code}
+                        </span>
+                    </div>
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-2">
+                    <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={handleAction}
+                    >
+                        {quiz.status === 'draft' && (
+                            <>
+                                <Play className="h-3 w-3" /> Start
+                            </>
+                        )}
+                        {quiz.status === 'live' && (
+                            <>
+                                <Pencil className="h-3 w-3" /> Manage
+                            </>
+                        )}
+                        {quiz.status === 'completed' && (
+                            <>
+                                <BarChart3 className="h-3 w-3" /> Results
+                            </>
+                        )}
+                    </Button>
+                </div>
+            </div>
         </div>
-      </CardBody>
-    </Card>
-  )
+    );
 }
-
-export { QuizCard }

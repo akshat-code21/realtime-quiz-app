@@ -1,72 +1,83 @@
-export type QuestionType = 'mcq' | 'poll' | 'wordcloud'
-export type UserRole = 'host' | 'participant'
+export type QuestionType = 'mcq' | 'poll' | 'word-cloud';
+
+export interface QuizOption {
+    id: string;
+    text: string;
+    isCorrect?: boolean;
+}
 
 export interface Question {
-  id: string
-  type: QuestionType
-  text: string
-  options?: string[]
-  timeLimit: number
-  image?: string
+    id: string;
+    type: QuestionType;
+    title: string;
+    options: QuizOption[];
+    timeLimit: number;
+    imageUrl?: string;
 }
 
 export interface Quiz {
-  id: string
-  code: string
-  title: string
-  description: string
-  host: string
-  questions: Question[]
-  isLive: boolean
-  currentQuestionIndex: number
-  createdAt: Date
+    id: string;
+    title: string;
+    description: string;
+    code: string;
+    createdAt: string;
+    questions: Question[];
+    participantCount: number;
+    status: 'draft' | 'live' | 'completed';
 }
 
 export interface Participant {
-  id: string
-  name: string
-  quizCode: string
-  joinedAt: Date
+    id: string;
+    name: string;
+    avatar: string;
+    score: number;
+    joinedAt: string;
 }
 
-export interface QuizResult {
-  questionId: string
-  answer: string | string[]
-  answeredAt: Date
+export interface QuestionResult {
+    questionId: string;
+    questionTitle: string;
+    type: QuestionType;
+    totalResponses: number;
+    options: OptionResult[];
+    wordCloudEntries?: WordCloudEntry[];
 }
 
-export interface Answer {
-  optionId: string
-  count: number
-  percentage: number
+export interface OptionResult {
+    id: string;
+    text: string;
+    count: number;
+    percentage: number;
+    isCorrect?: boolean;
 }
 
-export interface MCQResult {
-  questionId: string
-  type: 'mcq'
-  question: string
-  options: string[]
-  answers: Answer[]
-  correctOption?: string
+export interface WordCloudEntry {
+    text: string;
+    weight: number;
 }
 
-export interface PollResult {
-  questionId: string
-  type: 'poll'
-  question: string
-  options: string[]
-  answers: Answer[]
+export interface LiveQuizState {
+    quiz: Quiz;
+    currentQuestionIndex: number;
+    timeRemaining: number;
+    participants: Participant[];
+    selectedOptionId: string | null;
+    isRevealed: boolean;
+    results: QuestionResult[];
 }
 
-export interface WordCloudResult {
-  questionId: string
-  type: 'wordcloud'
-  question: string
-  words: Array<{
-    text: string
-    count: number
-    size: 'small' | 'medium' | 'large'
-  }>
+export type Theme = 'light' | 'dark';
+
+export interface User {
+    id: string;
+    name: string;
+    email: string;
+    avatarUrl?: string;
+    createdAt: string;
 }
 
-export type Result = MCQResult | PollResult | WordCloudResult
+export interface AuthState {
+    user: User | null;
+    isAuthenticated: boolean;
+    isLoading: boolean;
+}
