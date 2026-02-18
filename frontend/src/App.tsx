@@ -1,17 +1,17 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { ThemeProvider } from '@/context/ThemeContext';
-import { AuthProvider } from '@/context/AuthContext';
-import { ProtectedRoute } from '@/components/ProtectedRoute';
-import { GuestRoute } from '@/components/GuestRoute';
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { ThemeProvider } from "@/context/ThemeContext";
+import { AuthProvider } from "@/context/AuthContext";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { GuestRoute } from "@/components/GuestRoute";
 
-import { Landing } from '@/pages/Landing';
-import { Login } from '@/pages/Login';
-import { Register } from '@/pages/Register';
-import { HostDashboard } from '@/pages/HostDashboard';
-import { CreateQuiz } from '@/pages/CreateQuiz';
-import { JoinQuiz } from '@/pages/JoinQuiz';
-import { LiveQuiz } from '@/pages/LiveQuiz';
-import { QuizResults } from '@/pages/QuizResults';
+import { Landing } from "@/pages/Landing";
+import { Login } from "@/pages/Login";
+import { Register } from "@/pages/Register";
+import { HostDashboard } from "@/pages/HostDashboard";
+import { CreateQuiz } from "@/pages/CreateQuiz";
+import { JoinQuiz } from "@/pages/JoinQuiz";
+import { LiveQuiz } from "@/pages/LiveQuiz";
+import { QuizResults } from "@/pages/QuizResults";
 
 export default function App() {
   return (
