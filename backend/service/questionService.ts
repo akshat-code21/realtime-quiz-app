@@ -28,7 +28,7 @@ export const questionService = {
     quizId: string,
     adminId: string,
   ) => {
-    const orderExists = await client.question.findUnique({
+    const orderExists = await client.question.findFirst({
       where: {
         order,
         quizId,

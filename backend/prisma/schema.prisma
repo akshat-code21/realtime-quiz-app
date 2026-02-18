@@ -69,12 +69,14 @@ model Question {
   options             String[]
   correctOption       String
   correctOptionIndex  Int?
-  order               Int      @unique
+  order               Int
   duration            Int?
   answers             Answer[]
   isCurrentQuestionOf Quiz?    @relation("CurrentQuestion")
   createdAt           DateTime @default(now())
   updatedAt           DateTime @default(now())
+
+  @@unique([quizId, order])
 }
 
 model Answer {
