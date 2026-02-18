@@ -1,8 +1,8 @@
-import "dotenv/config";
-import { JWT_SECRET } from "../config/config";
-import jwt, { type JwtPayload } from "jsonwebtoken";
 import { answerService } from "../service/answerService";
 import { quizService } from "../service/quizService";
+import { verifyToken } from "@clerk/express";
+import { findOrCreateUser } from "../middleware";
+
 type WebSocketData = {
   quizId: string;
   userId: string;
@@ -13,36 +13,40 @@ const activeConnections = new Map<String, Set<any>>();
 const server = Bun.serve<WebSocketData>({
   port: 8080,
 
-  // Handle regular HTTP requests
-  fetch(request, server) {
+  async fetch(request: Request, server) {
     const url = new URL(request.url);
-    // Upgrade HTTP connection to WebSocket when client requests it
+
     if (url.pathname.startsWith("/ws")) {
-      const token = request.headers.get("Authorization")!.split(" ")[1];
-      console.log(token);
+      const token = url.searchParams.get("token");
       if (!token) {
-        return new Response("JWT token not provided", { status: 403 });
+        return new Response("Token not provided. Pass ?token=<clerkSessionToken>", { status: 401 });
       }
-      const decoded = jwt.verify(token, JWT_SECRET as string);
-      if (!decoded) {
-        return new Response("Token not verified", { status: 403 });
+
+      let userId: string;
+      try {
+        const payload = await verifyToken(token, {
+          secretKey: process.env.CLERK_SECRET_KEY,
+        });
+        userId = payload.sub;
+      } catch (err) {
+        return new Response("Invalid or expired token", { status: 401 });
       }
+
+      const user = await findOrCreateUser(userId);
+
       const quizId = url.pathname.split("/")[3];
-      const socketId = `${(decoded as JwtPayload).userId}-${Date.now()}-${Math.abs(Math.floor(Math.random() * 10000))}`;
+      const socketId = `${userId}-${Date.now()}-${Math.abs(Math.floor(Math.random() * 10000))}`;
+
       const upgraded = server.upgrade(request, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
         data: {
           quizId: quizId!,
-          userId: (decoded as JwtPayload).userId,
+          userId: userId,
           socketId: socketId,
-          role: (decoded as JwtPayload).role,
+          role: user.role as "USER" | "ADMIN",
         },
       });
 
       if (upgraded) {
-        // Connection successfully upgraded to WebSocket
         return undefined;
       }
       return new Response("WebSocket upgrade failed", { status: 400 });

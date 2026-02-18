@@ -3,7 +3,7 @@ import { getAuth } from "@clerk/express";
 import { clerkClient } from "@clerk/express";
 import { client } from "../models/prisma";
 
-const findOrCreateUser = async (clerkId: string) => {
+export const findOrCreateUser = async (clerkId: string) => {
   let user = await client.user.findFirst({
     where: { id: clerkId },
   });

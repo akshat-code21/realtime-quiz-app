@@ -216,6 +216,12 @@ quizRouter.post(
         message: "No more questions available",
       });
     }
+    const nextQuestion = await quizService.moveToNextQuestion(id as string);
+    if (!nextQuestion) {
+      return res.status(400).json({
+        message: "Failed to move to next question",
+      });
+    }
     const updatedQuiz = await quizService.findQuizDetails(id as string);
 
     return res.status(200).json({
