@@ -1,6 +1,8 @@
 import { client } from "../models/prisma";
 import type { Role } from "../types/types";
+import { randomUUID } from "crypto";
 
+// AuthService is deprecated.
 export const authService = {
   signup: async (
     name: string,
@@ -11,6 +13,7 @@ export const authService = {
   ) => {
     return await client.user.create({
       data: {
+        id: randomUUID(),
         name,
         username: userName,
         password,
