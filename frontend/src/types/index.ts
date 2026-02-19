@@ -18,12 +18,14 @@ export interface Question {
 export interface Quiz {
     id: string;
     title: string;
-    description: string;
-    code: string;
+    description?: string;
+    code?: string;
     createdAt: string;
     questions: Question[];
-    participantCount: number;
-    status: 'draft' | 'live' | 'completed';
+    participants: any[]
+    participantCount?: number;
+    status: 'DRAFT' | 'ACTIVE' | 'COMPLETED';
+    joinCode: string
 }
 
 export interface Participant {

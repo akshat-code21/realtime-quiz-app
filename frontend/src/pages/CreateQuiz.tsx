@@ -4,19 +4,38 @@ import { AppLayout } from '@/layouts/AppLayout';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
-import { useLoadingState } from '@/hooks/useLoadingState';
 import { generateQuizCode } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 import { Plus, Trash2, ArrowLeft, GripVertical } from 'lucide-react';
 import type { Question, QuizOption, QuestionType } from '@/types';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { questionApi, quizApi } from '@/api/apiClient';
+import type { QuestionData } from '@/api/types';
 
 export function CreateQuiz() {
     const navigate = useNavigate();
-    const { isLoading, withLoading } = useLoadingState(600);
     const [title, setTitle] = useState('');
-    const [description, setDescription] = useState('');
     const [questions, setQuestions] = useState<Question[]>([]);
     const [titleError, setTitleError] = useState('');
+    const queryClient = useQueryClient()
+
+    const quizMutation = useMutation({
+        mutationFn: quizApi.createQuiz,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['quizzes'] })
+            navigate('/dashboard')
+        }
+    })
+
+
+
+    const questionMutation = useMutation({
+        mutationFn: ({ quizId, questionData }: { quizId: string; questionData: QuestionData }) =>
+            questionApi.addQuestion(quizId, questionData),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['quizzes'] })
+        }
+    })
 
     function addQuestion(type: QuestionType) {
         const newQuestion: Question = {
@@ -25,12 +44,10 @@ export function CreateQuiz() {
             title: '',
             timeLimit: 20,
             options:
-                type === 'word-cloud'
-                    ? []
-                    : [
-                        { id: `opt-${Date.now()}-1`, text: '', isCorrect: false },
-                        { id: `opt-${Date.now()}-2`, text: '', isCorrect: false },
-                    ],
+                [
+                    { id: `opt-${Date.now()}-1`, text: '', isCorrect: false },
+                    { id: `opt-${Date.now()}-2`, text: '', isCorrect: false },
+                ],
         };
         setQuestions((prev) => [...prev, newQuestion]);
     }
@@ -104,18 +121,37 @@ export function CreateQuiz() {
         }
         setTitleError('');
 
-        await withLoading(() => {
-            const code = generateQuizCode();
-            console.log('Created quiz:', { title, description, questions, code });
-            navigate('/dashboard');
-        });
+
+        const code = generateQuizCode();
+        const quizResponse = await quizMutation.mutateAsync({
+            title,
+            joinCode: code,
+            quizDuration: 60
+        })
+        await Promise.all(
+            questions.map((question, index) =>
+                questionMutation.mutateAsync({
+                    quizId: quizResponse.quizId,
+                    questionData: {
+                        title: question.title,
+                        options: question.options.map((option) => option.text),
+                        correctOptionIndex: question.options.findIndex((option) => option.isCorrect),
+                        order: index,
+                        duration: question.timeLimit,
+                    },
+                })
+            )
+        );
+        navigate('/dashboard');
     }
 
     const questionTypes: { type: QuestionType; label: string }[] = [
         { type: 'mcq', label: 'Multiple Choice' },
-        { type: 'poll', label: 'Poll' },
-        { type: 'word-cloud', label: 'Word Cloud' },
     ];
+
+    if (quizMutation.isError) {
+        console.log(quizMutation.error);
+    }
 
     return (
         <AppLayout>
@@ -139,7 +175,7 @@ export function CreateQuiz() {
                 </div>
 
                 {/* Quiz Details */}
-                <div className="card space-y-4">
+                <div className="card space-y-4 rounded-none!">
                     <h2 className="text-sm font-semibold text-foreground">Quiz Details</h2>
                     <Input
                         label="Title"
@@ -152,22 +188,6 @@ export function CreateQuiz() {
                         error={titleError}
                         maxLength={80}
                     />
-                    <div className="space-y-1.5">
-                        <label
-                            htmlFor="description"
-                            className="block text-sm font-medium text-foreground"
-                        >
-                            Description
-                        </label>
-                        <textarea
-                            id="description"
-                            placeholder="Brief description of your quiz..."
-                            value={description}
-                            onChange={(e) => setDescription(e.target.value)}
-                            className="input-field min-h-[80px] resize-none"
-                            maxLength={200}
-                        />
-                    </div>
                 </div>
 
                 {/* Questions */}
@@ -181,7 +201,7 @@ export function CreateQuiz() {
                     {questions.map((question, qIdx) => (
                         <div
                             key={question.id}
-                            className="card space-y-4"
+                            className="rounded-none! card space-y-4"
                         >
                             <div className="flex items-start justify-between gap-3">
                                 <div className="flex items-center gap-2 text-muted-foreground">
@@ -254,7 +274,7 @@ export function CreateQuiz() {
                                                     })
                                                 }
                                                 placeholder={`Option ${oIdx + 1}`}
-                                                className="input-field flex-1"
+                                                className="rounded-none! input-field flex-1"
                                             />
                                             {question.options.length > 2 && (
                                                 <button
@@ -276,12 +296,6 @@ export function CreateQuiz() {
                                         </button>
                                     )}
                                 </div>
-                            )}
-
-                            {question.type === 'word-cloud' && (
-                                <p className="text-xs text-muted-foreground">
-                                    Participants will type their own responses. No options needed.
-                                </p>
                             )}
                         </div>
                     ))}
@@ -309,7 +323,7 @@ export function CreateQuiz() {
                     </Button>
                     <Button
                         onClick={handleCreate}
-                        isLoading={isLoading}
+                        isLoading={quizMutation.isPending || questionMutation.isPending}
                         disabled={!title.trim()}
                     >
                         Create Quiz

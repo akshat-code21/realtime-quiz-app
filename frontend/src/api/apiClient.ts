@@ -26,7 +26,7 @@ apiClient.interceptors.request.use(async (config) => {
 });
 
 export const quizApi = {
-    createQuiz: async (newQuizData: CreateQuizData,) => {
+    createQuiz: async (newQuizData: CreateQuizData) => {
         const res = await apiClient.post("/quizzes", newQuizData)
         return res.data
     },
@@ -34,28 +34,35 @@ export const quizApi = {
         const res = await apiClient.get('/quizzes/admin')
         return res.data
     },
+    getAllQuizzes: async () => {
+        const res = await apiClient.get('/quizzes')
+        console.log(res);
+        return res.data.quizzes
+    },
     getQuizDetails: async (quizId: string) => {
         const res = await apiClient.get(`/quizzes/${quizId}`)
         return res.data
     },
-    updateQuizDetails: async (quizId: string, updateQuizData: UpdateQuizData,) => {
+    updateQuizDetails: async (quizId: string, updateQuizData: UpdateQuizData) => {
         const res = await apiClient.patch(`/quizzes/${quizId}`, updateQuizData)
         return res.data
     },
-    startQuiz: async (quizId: string,) => {
+    startQuiz: async (quizId: string) => {
         const res = await apiClient.post(`/quizzes/${quizId}/start`, {})
         return res.data
     },
-    moveToNextQuestion: async (quizId: string,) => {
+    moveToNextQuestion: async (quizId: string) => {
         const res = await apiClient.post(`/quizzes/${quizId}/next-question`, {})
         return res.data
     },
-    endQuiz: async (quizId: string,) => {
+    endQuiz: async (quizId: string) => {
         const res = await apiClient.post(`/quizzes/${quizId}/end`, {})
         return res.data
     },
-    joinQuiz: async (quizId: string,) => {
-        const res = await apiClient.post(`/quizzes/${quizId}/join`, {})
+    joinQuiz: async (joinCode: string) => {
+        const res = await apiClient.post(`/quizzes/join`, {
+            joinCode
+        })
         return res.data
     },
     getAllParticipants: async (quizId: string, limit: number, offset: number) => {
@@ -67,7 +74,7 @@ export const quizApi = {
         })
         return res.data
     },
-    submitAnswer: async (quizId: string, questionId: string, submitAnswerData: SubmitAnswerData,) => {
+    submitAnswer: async (quizId: string, questionId: string, submitAnswerData: SubmitAnswerData) => {
         const res = await apiClient.post(`/quizzes/${quizId}/questions/${questionId}/answer`, submitAnswerData)
         return res.data
     },
@@ -83,7 +90,7 @@ export const quizApi = {
         const res = await apiClient.get(`/quizzes/${quizId}/my-answers`)
         return res.data
     },
-    getAllAnswersOfUsers: async (quizId: string, limit: number, offset: number,) => {
+    getAllAnswersOfUsers: async (quizId: string, limit: number, offset: number) => {
         const res = await apiClient.get(`/quizzes/${quizId}/answers`, {
             params: {
                 limit,
@@ -110,7 +117,7 @@ export const quizApi = {
         })
         return res.data
     },
-    deleteQuestion: async (quizId: string, questionId: string,) => {
+    deleteQuestion: async (quizId: string, questionId: string) => {
         const res = await apiClient.delete(`/quizzes/${quizId}/questions/${questionId}`)
         return res.data
     },
@@ -121,11 +128,11 @@ export const quizApi = {
 }
 
 export const questionApi = {
-    addQuestion: async (quizId: string, questionData: QuestionData,) => {
+    addQuestion: async (quizId: string, questionData: QuestionData) => {
         const res = await apiClient.post(`/quizzes/${quizId}/questions`, questionData)
         return res.data
     },
-    getAllQuestions: async (quizId: string,) => {
+    getAllQuestions: async (quizId: string) => {
         const res = await apiClient.get(`/quizzes/${quizId}/questions`)
         return res.data;
     },

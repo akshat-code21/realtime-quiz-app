@@ -1,59 +1,51 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppLayout } from "@/layouts/AppLayout";
 import { QuizCard } from "@/components/QuizCard";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { DashboardSkeleton } from "@/components/ui/Skeleton";
-import { mockQuizzes } from "@/data/mock";
 import { Plus, LayoutGrid, FileText, Radio, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Quiz } from "@/types";
+import { useQuery } from "@tanstack/react-query";
+import { quizApi } from "@/api/apiClient";
 
-type FilterTab = "all" | "draft" | "live" | "completed";
+type FilterTab = "all" | "DRAFT" | "ACTIVE" | "COMPLETED";
 
 const tabs: { key: FilterTab; label: string; icon: React.ElementType }[] = [
   { key: "all", label: "All", icon: LayoutGrid },
-  { key: "draft", label: "Drafts", icon: FileText },
-  { key: "live", label: "Live", icon: Radio },
-  { key: "completed", label: "Completed", icon: Trophy },
+  { key: "DRAFT", label: "Drafts", icon: FileText },
+  { key: "ACTIVE", label: "Live", icon: Radio },
+  { key: "COMPLETED", label: "Completed", icon: Trophy },
 ];
 
 export function HostDashboard() {
-  const [quizzes, setQuizzes] = useState<Quiz[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<FilterTab>("all");
   const navigate = useNavigate();
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setQuizzes(mockQuizzes);
-      setIsLoading(false);
-    }, 900);
-    return () => clearTimeout(timer);
-  }, []);
+  const query = useQuery({ queryKey: ["quizzes"], queryFn: () => quizApi.getAllQuizzes(), staleTime: 45 * 1000 })
 
   const filteredQuizzes =
     activeTab === "all"
-      ? quizzes
-      : quizzes.filter((q) => q.status === activeTab);
+      ? query.data
+      : query.data?.filter((q: Quiz) => q.status === activeTab);
 
   const stats = {
-    total: quizzes.length,
-    live: quizzes.filter((q) => q.status === "live").length,
-    participants: quizzes.reduce((sum, q) => sum + q.participantCount, 0),
+    total: query.data?.length,
+    live: query.data?.filter((q: Quiz) => q.status === "ACTIVE").length,
+    participants: query.data?.reduce((sum: number, q: Quiz) => sum + q.participants.length, 0),
   };
 
   return (
     <AppLayout>
-      {isLoading ? (
+      {query.isPending ? (
         <DashboardSkeleton />
       ) : (
         <div className="space-y-8">
           {/* Header */}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-foreground">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
                 Your Quizzes
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">
@@ -113,7 +105,7 @@ export function HostDashboard() {
             />
           ) : (
             <div className="space-y-3">
-              {filteredQuizzes.map((quiz) => (
+              {filteredQuizzes?.map((quiz: Quiz) => (
                 <QuizCard key={quiz.id} quiz={quiz} />
               ))}
             </div>
@@ -126,7 +118,7 @@ export function HostDashboard() {
 
 interface StatCardProps {
   label: string;
-  value: number;
+  value: string;
   highlight?: boolean;
 }
 

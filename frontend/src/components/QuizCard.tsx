@@ -13,17 +13,17 @@ export function QuizCard({ quiz }: QuizCardProps) {
     const navigate = useNavigate();
 
     const statusConfig = {
-        draft: { label: 'Draft', variant: 'outline' as const },
-        live: { label: 'Live', variant: 'success' as const },
-        completed: { label: 'Completed', variant: 'default' as const },
+        DRAFT: { label: 'Draft', variant: 'outline' as const },
+        ACTIVE: { label: 'Active', variant: 'success' as const },
+        COMPLETED: { label: 'Completed', variant: 'default' as const },
     };
 
     const status = statusConfig[quiz.status];
 
     function handleAction() {
-        if (quiz.status === 'draft') {
+        if (quiz.status === 'DRAFT') {
             navigate(`/quiz/${quiz.id}/live`);
-        } else if (quiz.status === 'live') {
+        } else if (quiz.status === 'ACTIVE') {
             navigate(`/quiz/${quiz.id}/live`);
         } else {
             navigate(`/quiz/${quiz.id}/results`);
@@ -31,7 +31,7 @@ export function QuizCard({ quiz }: QuizCardProps) {
     }
 
     return (
-        <div className="card group transition-all duration-200 hover:border-primary/20 hover:shadow-sm">
+        <div className="rounded-none! card group transition-all duration-200 hover:border-primary/20 hover:shadow-sm">
             <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0 flex-1">
                     <div className="mb-1 flex items-center gap-2">
@@ -50,10 +50,10 @@ export function QuizCard({ quiz }: QuizCardProps) {
                         </span>
                         <span className="inline-flex items-center gap-1">
                             <Users className="h-3 w-3" />
-                            {quiz.participantCount} {pluralize(quiz.participantCount, 'participant')}
+                            {quiz.participants.length} {pluralize(quiz.participants.length, 'participant')}
                         </span>
                         <span className="font-mono text-xs tracking-wide text-muted-foreground/70">
-                            #{quiz.code}
+                            #{quiz.joinCode}
                         </span>
                     </div>
                 </div>
@@ -63,17 +63,17 @@ export function QuizCard({ quiz }: QuizCardProps) {
                         size="sm"
                         onClick={handleAction}
                     >
-                        {quiz.status === 'draft' && (
+                        {quiz.status === 'DRAFT' && (
                             <>
                                 <Play className="h-3 w-3" /> Start
                             </>
                         )}
-                        {quiz.status === 'live' && (
+                        {quiz.status === 'ACTIVE' && (
                             <>
                                 <Pencil className="h-3 w-3" /> Manage
                             </>
                         )}
-                        {quiz.status === 'completed' && (
+                        {quiz.status === 'COMPLETED' && (
                             <>
                                 <BarChart3 className="h-3 w-3" /> Results
                             </>

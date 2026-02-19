@@ -1,17 +1,14 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Quiz02Icon, Sign } from "@hugeicons/core-free-icons";
+import { Quiz02Icon } from "@hugeicons/core-free-icons";
 import {
-  AuthenticateWithRedirectCallback,
   SignedIn,
   SignedOut,
-  SignInButton,
   SignOutButton,
-  SignUpButton,
-  UserButton,
+  useAuth,
 } from "@clerk/clerk-react";
 import { Button } from "@/components/ui/Button";
 
@@ -24,8 +21,11 @@ export function PublicLayout({
   children,
   variant = "landing",
 }: PublicLayoutProps) {
-  // const location = useLocation();
-  const isAuth = variant === "auth";
+  const { isSignedIn } = useAuth();
+
+  if (isSignedIn) {
+    return <Navigate to="/dashboard" replace />
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -46,29 +46,6 @@ export function PublicLayout({
           </Link>
 
           <div className="flex items-center gap-2">
-            {/*{!isAuth && (
-                            <nav className="flex items-center gap-1">
-                                {location.pathname !== '/login' && (
-                                    <Link
-                                        to="/login"
-                                        className={cn(
-                                            'font-display rounded-none px-4 py-2 text-sm font-medium transition-colors duration-150',
-                                            'text-muted-foreground hover:text-foreground'
-                                        )}
-                                    >
-                                        Log in
-                                    </Link>
-                                )}
-                                {location.pathname !== '/register' && (
-                                    <Link
-                                        to="/register"
-                                        className="font-display rounded-none bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity duration-150 hover:opacity-90"
-                                    >
-                                        Get Started
-                                    </Link>
-                                )}
-                            </nav>
-                        )}*/}
             <SignedOut>
               <Link
                 to="/login"

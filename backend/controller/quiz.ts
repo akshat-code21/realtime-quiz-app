@@ -14,11 +14,12 @@ type AnswerWithRelations = Answer & {
 const quizRouter = Router();
 
 quizRouter.post("/", authMiddleware, adminMiddleware, async (req, res) => {
-  const { title, quizDuration } = req.body;
+  const { title, quizDuration, joinCode } = req.body;
   // TODO: input validation
-  const quiz = await quizService.createQuiz(title, quizDuration, req.userId!);
+  const quiz = await quizService.createQuiz(title, quizDuration, req.userId!, joinCode);
   res.status(201).json({
     message: "quiz created",
+    quizId: quiz.id
   });
 });
 
@@ -35,6 +36,43 @@ quizRouter.get("/", authMiddleware, async (req, res) => {
     quizzes,
   });
 });
+
+quizRouter.post("/join", authMiddleware, async (req, res) => {
+  const { joinCode } = req.body;
+  if (!joinCode) {
+    res.status(400).json({ message: "Join code is required" });
+    return;
+  }
+  const quiz = await quizService.getQuizByJoinCode(joinCode as string);
+  if (!quiz) {
+    res.status(404).json({
+      message: "Quiz does not exist",
+    });
+    return;
+  }
+  if (quiz.status !== "ACTIVE") {
+    res.status(400).json({ message: "Quiz is not active" });
+    return;
+  }
+  const participantExists = await participantService.checkIfParticipantExists(
+    quiz.id,
+    req.userId!,
+  );
+  if (participantExists) {
+    res.status(409).json({
+      message: "participant already exists",
+    });
+    return;
+  }
+  const participant = await participantService.createParticipant(
+    quiz.id,
+    req.userId!,
+  );
+  res.status(200).json({
+    participant,
+  });
+});
+
 
 quizRouter.get("/:id", authMiddleware, async (req, res) => {
   const { id } = req.params;
@@ -631,34 +669,6 @@ quizRouter.get(
     }
   },
 );
-
-quizRouter.post("/:quizId/join", authMiddleware, async (req, res) => {
-  const { quizId } = req.params;
-  const quizExists = await quizService.checkQuizExists(quizId as string);
-  if (!quizExists) {
-    res.status(404).json({
-      message: "Quiz does not exist",
-    });
-    return;
-  }
-  const participantExists = await participantService.checkIfParticipantExists(
-    quizId as string,
-    req.userId!,
-  );
-  if (participantExists) {
-    res.status(409).json({
-      message: "participant already exists",
-    });
-    return;
-  }
-  const participant = await participantService.createParticipant(
-    quizId as string,
-    req.userId!,
-  );
-  res.status(200).json({
-    participant,
-  });
-});
 
 quizRouter.get(
   "/:quizId/participants",

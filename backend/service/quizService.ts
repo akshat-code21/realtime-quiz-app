@@ -7,12 +7,13 @@ export type QuizWithRelations = Quiz & {
 };
 
 export const quizService = {
-  createQuiz: async (title: string, quizDuration: number, userId: string) => {
+  createQuiz: async (title: string, quizDuration: number, userId: string, joinCode: string) => {
     return await client.quiz.create({
       data: {
         title,
         quizDuration,
         adminId: userId,
+        joinCode
       },
     });
   },
@@ -27,7 +28,11 @@ export const quizService = {
     });
   },
   findUserQuizzes: async () => {
-    return await client.quiz.findMany({});
+    return await client.quiz.findMany({
+      include: {
+        participants: true,
+      }
+    });
   },
   findQuizDetails: async (id: string) => {
     return await client.quiz.findUnique({
@@ -151,4 +156,10 @@ export const quizService = {
     });
     return !!quiz;
   },
+  getQuizByJoinCode: async (joinCode: string) => {
+    const quiz = await client.quiz.findUnique({
+      where: { joinCode },
+    });
+    return quiz;
+  }
 };

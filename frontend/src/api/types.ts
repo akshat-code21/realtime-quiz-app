@@ -1,6 +1,7 @@
 export interface CreateQuizData {
     title: string
-    quizDuration: number
+    quizDuration: number,
+    joinCode: string
 }
 export interface UpdateQuizData {
     title?: string
