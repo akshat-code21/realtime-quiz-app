@@ -9,7 +9,6 @@ import { mockQuizzes } from "@/data/mock";
 import { Plus, LayoutGrid, FileText, Radio, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Quiz } from "@/types";
-import { AuthenticateWithRedirectCallback } from "@clerk/clerk-react";
 
 type FilterTab = "all" | "draft" | "live" | "completed";
 

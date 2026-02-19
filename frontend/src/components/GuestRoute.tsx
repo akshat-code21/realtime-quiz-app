@@ -1,17 +1,18 @@
+import { useAuth } from '@clerk/clerk-react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { useAuth } from '@/context/AuthContext';
+
 
 interface GuestRouteProps {
     children: React.ReactNode;
 }
 
 export function GuestRoute({ children }: GuestRouteProps) {
-    const { isAuthenticated, isLoading } = useAuth();
+    const { userId, sessionId, getToken, isLoaded, isSignedIn } = useAuth();
     const location = useLocation();
 
-    if (isLoading) return null;
+    if (!isLoaded) return null;
 
-    if (isAuthenticated) {
+    if (isSignedIn) {
         const from = (location.state as { from?: { pathname: string } })?.from?.pathname ?? '/dashboard';
         return <Navigate to={from} replace />;
     }

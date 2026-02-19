@@ -1,55 +1,10 @@
-import { useState } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { PublicLayout } from "@/layouts/PublicLayout";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { useAuth } from "@/context/AuthContext";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Quiz02Icon } from "@hugeicons/core-free-icons";
 import { SignIn } from "@clerk/clerk-react";
 
 export function Login() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { login, isLoading } = useAuth();
-
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-
-  const from =
-    (location.state as { from?: { pathname: string } })?.from?.pathname ??
-    "/dashboard";
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-
-    if (!email.trim()) {
-      setError("Email is required");
-      return;
-    }
-    if (!password.trim()) {
-      setError("Password is required");
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError("Enter a valid email address");
-      return;
-    }
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters");
-      return;
-    }
-
-    try {
-      await login(email, password);
-      navigate(from, { replace: true });
-    } catch {
-      setError("Something went wrong. Please try again.");
-    }
-  }
-
   return (
     <PublicLayout variant="auth">
       <div className="font-display flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4 py-12">
