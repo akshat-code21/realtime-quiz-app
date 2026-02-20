@@ -11,15 +11,19 @@ export function JoinForm() {
 
     const [code, setCode] = useState('');
     const [error, setError] = useState('');
+    const [alreadyJoinedQuizId, setAlreadyJoinedQuizId] = useState<string | null>(null);
 
     const mutation = useMutation({
         mutationFn: quizApi.joinQuiz,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['quizzes'] });
-            navigate('/dashboard');
         },
-        onError: (error) => {
-            setError(error.message);
+        onError: (error: any) => {
+            if (error.response?.status === 409) {
+                setAlreadyJoinedQuizId(error.response.data.quizId);
+            } else {
+                setError(error.message);
+            }
         }
     })
 
@@ -37,7 +41,18 @@ export function JoinForm() {
         }
         const res = await mutation.mutateAsync(code)
         console.log(res);
-        navigate(`/quiz/${res.quizId}`);
+        navigate(`/quiz/${res.quizId}/live`);
+    }
+
+    {
+        alreadyJoinedQuizId && (
+            <div className="animate-fade-in rounded-xl bg-warning/5 border border-warning/20 px-4 py-3 space-y-2">
+                <p className="text-sm text-warning">You've already joined this quiz</p>
+                <Button size="sm" onClick={() => navigate(`/quiz/${alreadyJoinedQuizId}/live`)}>
+                    Go to Quiz
+                </Button>
+            </div>
+        )
     }
 
     return (

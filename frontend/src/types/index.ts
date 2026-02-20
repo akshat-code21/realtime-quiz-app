@@ -26,6 +26,7 @@ export interface Quiz {
     participantCount?: number;
     status: 'DRAFT' | 'ACTIVE' | 'COMPLETED';
     joinCode: string
+    adminId: string
 }
 
 export interface Participant {

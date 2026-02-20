@@ -50,8 +50,8 @@ quizRouter.post("/join", authMiddleware, async (req, res) => {
     });
     return;
   }
-  if (quiz.status !== "ACTIVE") {
-    res.status(400).json({ message: "Quiz is not active" });
+  if (quiz.status === "COMPLETED") {
+    res.status(400).json({ message: "Quiz is completed" });
     return;
   }
   const participantExists = await participantService.checkIfParticipantExists(

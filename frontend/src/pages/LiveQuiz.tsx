@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { AppLayout } from '@/layouts/AppLayout';
 import { QuestionOption } from '@/components/QuestionOption';
@@ -28,6 +28,7 @@ export function LiveQuiz() {
     const [score, setScore] = useState(0);
     const [token, setToken] = useState<string | null>(null);
     const [currentQuestion, setCurrentQuestion] = useState<any | null>();
+    const hasAutoStarted = useRef(false);
     const queryClient = useQueryClient();
     const query = useQuery({
         queryKey: ["quiz", id],
@@ -35,6 +36,8 @@ export function LiveQuiz() {
         enabled: !!id,
         staleTime: Infinity
     })
+    const queryDataRef = useRef(query.data);
+    queryDataRef.current = query.data;
 
     const isAdmin = query.data?.quiz.adminId === userId;
 
@@ -71,6 +74,23 @@ export function LiveQuiz() {
         const q = query.data?.quiz.questions[currentIndex];
         if (q) setCurrentQuestion(q);
     }, [query.data, currentIndex]);
+
+    // Late-join: if quiz is already ACTIVE when the page loads, auto-start
+    useEffect(() => {
+        if (!query.data || hasAutoStarted.current) return;
+        const quiz = query.data.quiz;
+        if (quiz.status === "ACTIVE") {
+            hasAutoStarted.current = true;
+            const q = quiz.currentQuestion ?? quiz.questions[0];
+            const idx = quiz.questions.findIndex((qq: any) => qq.id === q?.id);
+            setCurrentQuestion(q);
+            setCurrentIndex(idx >= 0 ? idx : 0);
+            setPhase("question");
+            resetTimer(q?.duration ?? 20);
+            startTimer();
+        }
+    }, [query.data]);
+
     const isLastQuestion = query.data ? currentIndex >= query.data.quiz.questions.length - 1 : false;
     const { timeRemaining, start: startTimer, reset: resetTimer } = useCountdown(
         currentQuestion?.duration ?? 20
@@ -85,8 +105,15 @@ export function LiveQuiz() {
     useEffect(() => {
         const unsubStart = on("quiz-started", (data) => {
             console.log("Quiz started!", data);
+            hasAutoStarted.current = true;
+            const firstQ = queryDataRef.current?.quiz.questions[0];
+            if (firstQ) {
+                setCurrentQuestion(firstQ);
+                setPhase("question");
+                resetTimer(firstQ.duration);
+                startTimer();
+            }
             queryClient.invalidateQueries({ queryKey: ["quiz", id] });
-            setPhase("question");
         });
 
         const unsubQuestion = on("question-changed", (data) => {
