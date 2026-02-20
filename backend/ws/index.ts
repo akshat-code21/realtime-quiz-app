@@ -32,7 +32,13 @@ const server = Bun.serve<WebSocketData>({
         return new Response("Invalid or expired token", { status: 401 });
       }
 
-      const user = await findOrCreateUser(userId);
+      let user;
+      try {
+        user = await findOrCreateUser(userId);
+      } catch (err) {
+        console.error("Database or Clerk error when finding user:", err);
+        return new Response(JSON.stringify({ error: "Internal Server Error during user fetch" }), { status: 500 });
+      }
 
       const quizId = url.pathname.split("/")[3];
       const socketId = `${userId}-${Date.now()}-${Math.abs(Math.floor(Math.random() * 10000))}`;
