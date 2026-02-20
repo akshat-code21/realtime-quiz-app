@@ -30,7 +30,11 @@ export const quizService = {
   findUserQuizzes: async () => {
     return await client.quiz.findMany({
       include: {
-        participants: true,
+        participants: {
+          include: {
+            User: true
+          }
+        },
       }
     });
   },
@@ -42,6 +46,7 @@ export const quizService = {
       include: {
         questions: { orderBy: { order: "asc" } },
         currentQuestion: true,
+        Admin: true
       },
     });
   },

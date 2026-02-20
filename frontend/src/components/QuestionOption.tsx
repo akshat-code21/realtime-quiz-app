@@ -1,14 +1,14 @@
 import { cn } from '@/lib/utils';
 import { Check, X } from 'lucide-react';
-import type { QuizOption } from '@/types';
 
 interface QuestionOptionProps {
-    option: QuizOption;
+    option: string;
     index: number;
     isSelected: boolean;
     isRevealed: boolean;
+    isCorrectOption: boolean;
     disabled: boolean;
-    onSelect: (optionId: string) => void;
+    onSelect: (index: number) => void;
 }
 
 const optionLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -18,32 +18,33 @@ export function QuestionOption({
     index,
     isSelected,
     isRevealed,
+    isCorrectOption,
     disabled,
     onSelect,
 }: QuestionOptionProps) {
-    const isCorrect = isRevealed && option.isCorrect;
-    const isWrong = isRevealed && isSelected && !option.isCorrect;
+    const isCorrect = isRevealed && isCorrectOption;
+    const isWrong = isRevealed && isSelected && !isCorrectOption;
 
     return (
         <button
-            onClick={() => onSelect(option.id)}
+            onClick={() => onSelect(index)}
             disabled={disabled}
             className={cn(
                 'group relative flex w-full items-center gap-4 rounded-2xl border p-5 text-left transition-all duration-300 cursor-pointer',
                 // Default state
                 !isRevealed &&
                 !isSelected &&
-                'border-border bg-card hover:border-primary/30 hover:bg-primary/[0.03] hover:shadow-md hover:shadow-primary/[0.04] hover:-translate-y-0.5',
+                'border-border bg-card hover:border-primary/30 hover:bg-primary/3 hover:shadow-md hover:shadow-primary/4 hover:-translate-y-0.5',
                 // Selected but not revealed
                 isSelected &&
                 !isRevealed &&
-                'border-primary/40 bg-primary/[0.06] shadow-md shadow-primary/[0.06]',
+                'border-primary/40 bg-primary/6 shadow-md shadow-primary/6',
                 // Correct
-                isCorrect && 'border-success/40 bg-success/[0.06]',
+                isCorrect && 'border-success/40 bg-success/6',
                 // Wrong
-                isWrong && 'border-destructive/40 bg-destructive/[0.06]',
+                isWrong && 'border-destructive/40 bg-destructive/6',
                 // Revealed & not selected & not correct
-                isRevealed && !isSelected && !option.isCorrect && 'border-border/50 bg-muted/30 opacity-50',
+                isRevealed && !isSelected && !isCorrectOption && 'border-border/50 bg-muted/30 opacity-50',
                 // Disabled
                 disabled && !isRevealed && 'cursor-not-allowed opacity-70'
             )}
@@ -81,7 +82,7 @@ export function QuestionOption({
                             : 'text-foreground'
                 )}
             >
-                {option.text}
+                {option}
             </span>
         </button>
     );

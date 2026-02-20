@@ -70,6 +70,7 @@ quizRouter.post("/join", authMiddleware, async (req, res) => {
   );
   res.status(200).json({
     participant,
+    quizId: quiz.id
   });
 });
 

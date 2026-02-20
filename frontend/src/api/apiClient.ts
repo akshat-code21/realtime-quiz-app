@@ -36,7 +36,6 @@ export const quizApi = {
     },
     getAllQuizzes: async () => {
         const res = await apiClient.get('/quizzes')
-        console.log(res);
         return res.data.quizzes
     },
     getQuizDetails: async (quizId: string) => {

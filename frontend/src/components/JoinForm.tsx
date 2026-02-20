@@ -2,15 +2,26 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { useLoadingState } from '@/hooks/useLoadingState';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { quizApi } from '@/api/apiClient';
 
 export function JoinForm() {
     const navigate = useNavigate();
-    const { isLoading, withLoading } = useLoadingState(800);
+    const queryClient = useQueryClient();
 
     const [code, setCode] = useState('');
-    const [name, setName] = useState('');
     const [error, setError] = useState('');
+
+    const mutation = useMutation({
+        mutationFn: quizApi.joinQuiz,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['quizzes'] });
+            navigate('/dashboard');
+        },
+        onError: (error) => {
+            setError(error.message);
+        }
+    })
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
@@ -20,19 +31,13 @@ export function JoinForm() {
             setError('Quiz code is required');
             return;
         }
-        if (!name.trim()) {
-            setError('Your name is required');
-            return;
-        }
         if (code.trim().length !== 6) {
             setError('Quiz code must be 6 characters');
             return;
         }
-
-        await withLoading(() => {
-            // Mock: navigate to the first mock quiz
-            navigate('/quiz/quiz-1');
-        });
+        const res = await mutation.mutateAsync(code)
+        console.log(res);
+        navigate(`/quiz/${res.quizId}`);
     }
 
     return (
@@ -49,15 +54,6 @@ export function JoinForm() {
                 maxLength={6}
                 autoFocus
             />
-            <Input
-                label="Your Name"
-                placeholder="How should we call you?"
-                value={name}
-                onChange={(e) => {
-                    setName(e.target.value);
-                    setError('');
-                }}
-            />
 
             {error && (
                 <div className="animate-fade-in rounded-xl bg-destructive/5 border border-destructive/20 px-4 py-3">
@@ -68,7 +64,7 @@ export function JoinForm() {
             <Button
                 type="submit"
                 size="lg"
-                isLoading={isLoading}
+                isLoading={mutation.isPending}
                 className="w-full"
             >
                 Join Session

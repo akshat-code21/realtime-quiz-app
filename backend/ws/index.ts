@@ -90,103 +90,87 @@ const server = Bun.serve<WebSocketData>({
       const data = JSON.parse(message.toString());
       const { role, quizId, socketId, userId } = ws.data;
 
-      // PUBLIC EVENTS
-      switch (data.event) {
-        case "submit-answer": {
-          const { questionId, selectedIdx, selectedOption, responseTimeMs } =
-            data.data;
+      // ── PUBLIC EVENTS (any role) ──
+      if (data.event === "submit-answer") {
+        const { questionId, selectedIdx, selectedOption, responseTimeMs } =
+          data.data;
 
-          const answer = await answerService.createAnswer(
-            questionId,
-            userId,
-            selectedOption,
-            selectedIdx,
-            responseTimeMs,
-          );
-          ws.send(
-            JSON.stringify({
-              event: "answer-recorded",
-              data: {
-                answerId: answer.id,
-                isCorrect: answer.isCorrect,
-              },
-            }),
-          );
-          const sockets = activeConnections.get(quizId);
-          sockets?.forEach((socket: Bun.ServerWebSocket<WebSocketData>) => {
-            if (socket.data.role === "ADMIN") {
-              socket.send(
-                JSON.stringify({
-                  event: "answer-submitted",
-                  data: {
-                    userId: userId,
-                    questionId,
-                    isCorrect: answer.isCorrect,
-                    responseTimeMs: responseTimeMs,
-                  },
-                }),
-              );
-            }
-          });
-          break;
-        }
-        case "leaderboard-updated":
-        case "leaderboard-shown":
-        default:
-          ws.send(
-            JSON.stringify({
-              event: "error",
-              data: {
-                message: `Unknown event: ${data.event}`,
-              },
-            }),
-          );
+        const answer = await answerService.createAnswer(
+          questionId,
+          userId,
+          selectedOption,
+          selectedIdx,
+          responseTimeMs,
+        );
+        ws.send(
+          JSON.stringify({
+            event: "answer-recorded",
+            data: {
+              answerId: answer.id,
+              isCorrect: answer.isCorrect,
+            },
+          }),
+        );
+        const sockets = activeConnections.get(quizId);
+        sockets?.forEach((socket: Bun.ServerWebSocket<WebSocketData>) => {
+          if (socket.data.role === "ADMIN") {
+            socket.send(
+              JSON.stringify({
+                event: "answer-submitted",
+                data: {
+                  userId: userId,
+                  questionId,
+                  isCorrect: answer.isCorrect,
+                  responseTimeMs: responseTimeMs,
+                },
+              }),
+            );
+          }
+        });
+        return; // Done — don't fall through to admin events
       }
 
-      // ADMIN RELATED EVENTS
+      // ── ADMIN EVENTS (admin only) ──
       if (role !== "ADMIN") {
         ws.send(
           JSON.stringify({
             event: "error",
-            data: {
-              message: "NOT AN ADMIN",
-            },
+            data: { message: "NOT AN ADMIN" },
           }),
         );
         return;
       }
+
       switch (data.event) {
         case "start-quiz": {
           const sockets = activeConnections.get(quizId);
           sockets?.forEach((socket: Bun.ServerWebSocket<WebSocketData>) => {
-            if (socket.data.socketId === socketId) {
-              return;
-            }
-            const message = JSON.stringify({
-              event: "quiz-started",
-              data: {
-                quizId: quizId,
-                startTime: Date.now(),
-              },
-            });
-            socket.send(message);
+            if (socket.data.socketId === socketId) return;
+            socket.send(
+              JSON.stringify({
+                event: "quiz-started",
+                data: {
+                  quizId: quizId,
+                  startTime: Date.now(),
+                },
+              }),
+            );
           });
           break;
         }
         case "end-quiz": {
           const sockets = activeConnections.get(quizId);
           sockets?.forEach((socket: Bun.ServerWebSocket<WebSocketData>) => {
-            if (socket.data.socketId === socketId) {
-              return;
-            }
-            const message = JSON.stringify({
-              event: "quiz-ended",
-              data: {
-                quizId: quizId,
-                startTime: Date.now(),
-              },
-            });
-            socket.send(message);
+            if (socket.data.socketId === socketId) return;
+            socket.send(
+              JSON.stringify({
+                event: "quiz-ended",
+                data: {
+                  quizId: quizId,
+                  endTime: Date.now(),
+                },
+              }),
+            );
           });
           break;
         }
@@ -215,9 +199,7 @@ const server = Bun.serve<WebSocketData>({
           ws.send(
             JSON.stringify({
               event: "error",
-              data: {
-                message: `Unknown event: ${data.event}`,
-              },
+              data: { message: `Unknown admin event: ${data.event}` },
             }),
           );
       }

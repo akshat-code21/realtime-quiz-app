@@ -7,7 +7,7 @@ interface GuestRouteProps {
 }
 
 export function GuestRoute({ children }: GuestRouteProps) {
-    const { userId, sessionId, getToken, isLoaded, isSignedIn } = useAuth();
+    const { isLoaded, isSignedIn } = useAuth();
     const location = useLocation();
 
     if (!isLoaded) return null;

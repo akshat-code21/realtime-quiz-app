@@ -10,26 +10,25 @@ import { useCountdown } from '@/hooks/useCountdown';
 import { cn } from '@/lib/utils';
 import { Clock, Users, ChevronRight, Trophy, ArrowLeft } from 'lucide-react';
 import type { Participant } from '@/types';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { quizApi } from '@/api/apiClient';
+import { useAuth } from '@clerk/clerk-react';
+import { useQuizWebSocket } from "@/hooks/useQuizWebSocket"
+
 
 type LivePhase = 'lobby' | 'question' | 'revealed' | 'finished';
 
 export function LiveQuiz() {
+    const { userId, getToken } = useAuth();
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const [phase, setPhase] = useState<LivePhase>('lobby');
     const [currentIndex, setCurrentIndex] = useState(0);
-    const [selectedOption, setSelectedOption] = useState<string | null>(null);
+    const [selectedOption, setSelectedOption] = useState<number | null>(null);
     const [score, setScore] = useState(0);
-    // useEffect(() => {
-    //     const timer = setTimeout(() => {
-    //         const found = mockQuizzes.find((q) => q.id === id);
-    //         setQuiz(found ?? null);
-    //         setIsLoading(false);
-    //     }, 600);
-    //     return () => clearTimeout(timer);
-    // }, [id]);
+    const [token, setToken] = useState<string | null>(null);
+    const [currentQuestion, setCurrentQuestion] = useState<any | null>();
+    const queryClient = useQueryClient();
     const query = useQuery({
         queryKey: ["quiz", id],
         queryFn: () => quizApi.getQuizDetails(id!),
@@ -37,19 +36,90 @@ export function LiveQuiz() {
         staleTime: Infinity
     })
 
+    const isAdmin = query.data?.quiz.adminId === userId;
+
     const participantsQuery = useQuery({
         queryKey: ["participants", id],
         queryFn: () => quizApi.getAllParticipants(id!, 10, 0),
-        enabled: !!id,
+        enabled: !!id && isAdmin,
         staleTime: 45 * 1000,
         refetchInterval: 2 * 1000
     })
 
-    const currentQuestion = query.data?.quiz.questions[currentIndex];
+    const mutation = useMutation({
+        mutationFn: quizApi.startQuiz,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["quiz", id] });
+        }
+    })
+
+    const moveToNextQuestionMutation = useMutation({
+        mutationFn: quizApi.moveToNextQuestion,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["quiz", id] });
+        }
+    })
+
+    const endQuizMutation = useMutation({
+        mutationFn: quizApi.endQuiz,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["quiz", id] });
+        }
+    })
+
+    useEffect(() => {
+        const q = query.data?.quiz.questions[currentIndex];
+        if (q) setCurrentQuestion(q);
+    }, [query.data, currentIndex]);
     const isLastQuestion = query.data ? currentIndex >= query.data.quiz.questions.length - 1 : false;
     const { timeRemaining, start: startTimer, reset: resetTimer } = useCountdown(
-        currentQuestion?.timeLimit ?? 20
+        currentQuestion?.duration ?? 20
     );
+
+    useEffect(() => {
+        getToken().then(setToken)
+    }, [getToken])
+
+    const { sendEvent, on, status } = useQuizWebSocket(id!, token!);
+
+    useEffect(() => {
+        const unsubStart = on("quiz-started", (data) => {
+            console.log("Quiz started!", data);
+            queryClient.invalidateQueries({ queryKey: ["quiz", id] });
+            setPhase("question");
+        });
+
+        const unsubQuestion = on("question-changed", (data) => {
+            console.log("New question:", data);
+            setCurrentQuestion(data.question);
+            setCurrentIndex((prev) => prev + 1);
+            setSelectedOption(null);
+            setPhase("question");
+            resetTimer(data.question.duration);
+            startTimer();
+        });
+
+        const unsubEnd = on("quiz-ended", (data) => {
+            console.log("Quiz ended!", data);
+            setPhase("finished");
+        });
+
+        const unsubAnswer = on("answer-recorded", (data) => {
+            console.log("Answer recorded:", data);
+            if (data.isCorrect) {
+                setScore((prev) => prev + Math.max(100, timeRemaining * 10));
+            }
+            setPhase("revealed");
+        });
+
+        return () => {
+            unsubStart();
+            unsubQuestion();
+            unsubEnd();
+            unsubAnswer();
+        };
+    }, [on, id, resetTimer, startTimer]);
+
 
     useEffect(() => {
         if (timeRemaining === 0 && phase === 'question') {
@@ -58,43 +128,67 @@ export function LiveQuiz() {
     }, [timeRemaining, phase]);
 
     const startQuiz = useCallback(() => {
-        setPhase('question');
+        mutation.mutate(id!);
+        sendEvent("start-quiz");
+        setPhase("question");
         setSelectedOption(null);
-        resetTimer(query.data?.quiz.questions[0]?.timeLimit);
+        resetTimer(query.data?.quiz.questions[0]?.duration);
         startTimer();
-    }, [query.data, resetTimer, startTimer]);
+    }, [query.data, resetTimer, startTimer, sendEvent, mutation, id]);
 
-    function handleSelectOption(optionId: string) {
-        if (phase !== 'question' || selectedOption) return;
-        setSelectedOption(optionId);
+    function handleSelectOption(optionIndex: number) {
+        if (phase !== "question" || selectedOption !== null || isAdmin) return;
+        setSelectedOption(optionIndex);
 
-        if (currentQuestion?.type === 'mcq') {
-            const selected = currentQuestion.options.find((o: any) => o.id === optionId);
-            if (selected?.isCorrect) {
-                setScore((prev) => prev + Math.max(100, timeRemaining * 10));
-            }
-        }
+        const optionText = currentQuestion.options[optionIndex];
 
-        setTimeout(() => {
-            setPhase('revealed');
-        }, 800);
+        sendEvent("submit-answer", {
+            questionId: currentQuestion.id,
+            selectedIdx: optionIndex,
+            selectedOption: optionText,
+            responseTimeMs: (currentQuestion.duration - timeRemaining) * 1000,
+        });
     }
+
 
     function handleNext() {
         if (isLastQuestion) {
-            setPhase('finished');
+            sendEvent("end-quiz");
+            setPhase("finished");
             return;
         }
 
         const nextIndex = currentIndex + 1;
+        const nextQuestion = query.data?.quiz.questions[nextIndex];
+
+        sendEvent("change-question", {
+            questionId: nextQuestion.id,
+            questionOrder: nextQuestion.order,
+            question: {
+                id: nextQuestion.id,
+                title: nextQuestion.title,
+                options: nextQuestion.options,
+                duration: nextQuestion.duration,
+            },
+        });
+
+        moveToNextQuestionMutation.mutate(id!)
+
+
         setCurrentIndex(nextIndex);
         setSelectedOption(null);
-        setPhase('question');
-
-        const nextQuestion = query.data?.quiz.questions[nextIndex];
-        resetTimer(nextQuestion?.timeLimit);
+        setPhase("question");
+        resetTimer(nextQuestion?.duration);
         startTimer();
     }
+
+    function handleEndQuiz() {
+        sendEvent("end-quiz");
+        // Also call REST endQuiz mutation
+        endQuizMutation.mutate(id!);
+        setPhase("finished");
+    }
+
 
     if (query.isPending) {
         return (
@@ -130,19 +224,19 @@ export function LiveQuiz() {
                             Ready to start
                         </Badge>
                         <h1 className="font-display mb-3 text-3xl font-bold tracking-tight text-foreground">
-                            {query.data.title}
+                            {query.data.quiz.title}
                         </h1>
-                        <p className="mb-2 text-sm text-muted-foreground">{query.data.description}</p>
+                        <p className="mb-2 text-sm text-muted-foreground">{query.data.quiz.description}</p>
                         <p className="mb-10 font-mono text-xs tracking-[0.3em] text-muted-foreground/50">
                             Code: {query.data.quiz.joinCode}
                         </p>
                     </div>
 
-                    <div className="animate-fade-in-up card-elevated mb-10" style={{ animationDelay: '100ms' }}>
+                    {isAdmin && <div className="animate-fade-in-up card-elevated mb-10" style={{ animationDelay: '100ms' }}>
                         <div className="mb-4 flex items-center justify-between">
                             <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
                                 <Users className="h-3.5 w-3.5" />
-                                Participants ({participantsQuery.data?.participants.length})
+                                Participants ({participantsQuery.data?.participants.length ?? 0})
                             </span>
                         </div>
                         <div className="flex flex-wrap gap-2.5">
@@ -152,19 +246,28 @@ export function LiveQuiz() {
                                     className="animate-scale-in flex items-center gap-2 rounded-xl bg-muted/60 px-3 py-2"
                                     style={{ animationDelay: `${200 + idx * 50}ms` }}
                                 >
-                                    <Avatar name={p.name} size="sm" />
+                                    <Avatar name={p.User?.name ?? 'Unknown'} size="sm" />
                                     <span className="text-xs font-medium text-foreground">
-                                        {p.name}
+                                        {p.User?.name ?? 'Unknown'}
                                     </span>
                                 </div>
                             ))}
                         </div>
-                    </div>
+                    </div>}
 
                     <div className="animate-fade-in-up flex flex-col items-center gap-4" style={{ animationDelay: '200ms' }}>
-                        <Button size="lg" onClick={startQuiz} className="px-14">
-                            Start Quiz
-                        </Button>
+                        {isAdmin ? (
+                            <Button size="lg" onClick={startQuiz} className="px-14">
+                                Start Quiz
+                            </Button>
+                        ) : (
+                            <div className="flex flex-col items-center gap-2">
+                                <div className="h-8 w-8 animate-spin rounded-full border-2 border-muted border-t-primary" />
+                                <p className="text-sm text-muted-foreground">
+                                    Waiting for the host to start…
+                                </p>
+                            </div>
+                        )}
                         <span className="text-xs text-muted-foreground">
                             {query.data.quiz.questions.length} questions · ~
                             {Math.ceil(
@@ -198,8 +301,8 @@ export function LiveQuiz() {
                     <div className="animate-fade-in-up card-elevated mb-10" style={{ animationDelay: '150ms' }}>
                         <h3 className="mb-4 text-sm font-semibold text-foreground">Leaderboard</h3>
                         <div className="space-y-2.5">
-                            {participantsQuery.data?.participants
-                                .sort((a: Participant, b: Participant) => b.score - a.score)
+                            {(participantsQuery.data?.participants ?? [])
+                                .sort((a: Participant, b: Participant) => (b.score ?? 0) - (a.score ?? 0))
                                 .slice(0, 5)
                                 .map((p: Participant, idx: number) => (
                                     <div
@@ -217,12 +320,12 @@ export function LiveQuiz() {
                                         >
                                             {idx + 1}
                                         </span>
-                                        <Avatar name={p.name} size="sm" />
+                                        <Avatar name={p.User?.name ?? 'Unknown'} size="sm" />
                                         <span className="flex-1 text-left text-sm font-medium text-foreground">
-                                            {p.name}
+                                            {p.User?.name ?? 'Unknown'}
                                         </span>
                                         <span className="font-mono text-sm font-bold text-foreground">
-                                            {p.score}
+                                            {p.score ?? 0}
                                         </span>
                                     </div>
                                 ))}
@@ -233,7 +336,7 @@ export function LiveQuiz() {
                         <Button variant="secondary" onClick={() => navigate('/dashboard')}>
                             Dashboard
                         </Button>
-                        <Button onClick={() => navigate(`/quiz/${query.data.id}/results`)}>
+                        <Button onClick={() => navigate(`/quiz/${query.data.quiz.id}/results`)}>
                             View Results
                         </Button>
                     </div>
@@ -243,24 +346,34 @@ export function LiveQuiz() {
     }
 
     // Question / Revealed phase
-    const timerPercentage = currentQuestion ? (timeRemaining / currentQuestion.timeLimit) * 100 : 0;
+    const timerPercentage = currentQuestion ? (timeRemaining / currentQuestion.duration) * 100 : 0;
 
     return (
         <AppLayout>
             <div className="mx-auto max-w-2xl">
+                {status === "connecting" && (
+                    <Badge variant="outline">Connecting…</Badge>
+                )}
+                {status === "connected" && (
+                    <Badge variant="success">Live</Badge>
+                )}
+                {status === "disconnected" && (
+                    <Badge variant="destructive">Disconnected</Badge>
+                )}
                 {/* Progress bar */}
                 <div className="animate-fade-in-down mb-8 flex items-center gap-3">
                     <span className="text-xs font-semibold text-muted-foreground">
-                        {currentIndex + 1}/{query.data.questions.length}
+                        {currentIndex + 1}/{query.data.quiz.questions.length}
                     </span>
                     <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
                         <div
                             className="h-full rounded-full bg-primary transition-all duration-500 ease-out"
                             style={{
-                                width: `${((currentIndex + 1) / query.data.questions.length) * 100}%`,
+                                width: `${((currentIndex + 1) / query.data.quiz.questions.length) * 100}%`,
                             }}
                         />
                     </div>
+
                 </div>
 
                 {/* Timer */}
@@ -312,11 +425,7 @@ export function LiveQuiz() {
                     <div className="space-y-8">
                         <div className="animate-fade-in-up text-center">
                             <Badge variant="outline" className="mb-4">
-                                {currentQuestion.type === 'mcq'
-                                    ? 'Multiple Choice'
-                                    : currentQuestion.type === 'poll'
-                                        ? 'Poll'
-                                        : 'Word Cloud'}
+                                Multiple Choice
                             </Badge>
                             <h2 className="font-display text-2xl font-bold text-foreground">
                                 {currentQuestion.title}
@@ -345,18 +454,19 @@ export function LiveQuiz() {
                             </div>
                         ) : (
                             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                                {currentQuestion.options.map((option: any, idx: any) => (
+                                {currentQuestion.options.map((option: string, idx: number) => (
                                     <div
-                                        key={option.id}
+                                        key={idx}
                                         className="animate-fade-in-up"
                                         style={{ animationDelay: `${idx * 60 + 100}ms` }}
                                     >
                                         <QuestionOption
                                             option={option}
                                             index={idx}
-                                            isSelected={selectedOption === option.id}
+                                            isSelected={selectedOption === idx}
                                             isRevealed={phase === 'revealed'}
-                                            disabled={phase === 'revealed' || !!selectedOption}
+                                            isCorrectOption={idx === currentQuestion.correctOptionIndex}
+                                            disabled={phase === 'revealed' || selectedOption !== null}
                                             onSelect={handleSelectOption}
                                         />
                                     </div>
@@ -365,7 +475,7 @@ export function LiveQuiz() {
                         )}
 
                         {/* Next / Finish */}
-                        {phase === 'revealed' && (
+                        {phase === 'revealed' && isAdmin && (
                             <div className="animate-fade-in-up flex justify-center pt-4">
                                 <Button onClick={handleNext} size="lg">
                                     {isLastQuestion ? (
@@ -380,6 +490,12 @@ export function LiveQuiz() {
                                         </>
                                     )}
                                 </Button>
+                            </div>
+                        )}
+                        {phase === 'revealed' && !isAdmin && (
+                            <div className="animate-fade-in-up flex flex-col items-center gap-2 pt-4">
+                                <div className="h-6 w-6 animate-spin rounded-full border-2 border-muted border-t-primary" />
+                                <p className="text-xs text-muted-foreground">Waiting for next question…</p>
                             </div>
                         )}
                     </div>

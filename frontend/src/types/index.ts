@@ -34,6 +34,7 @@ export interface Participant {
     avatar: string;
     score: number;
     joinedAt: string;
+    User: User
 }
 
 export interface QuestionResult {
