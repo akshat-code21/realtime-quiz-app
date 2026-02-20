@@ -1,6 +1,6 @@
-import type { Quiz, Participant, QuestionResult, WordCloudEntry } from '@/types';
+import type { QuestionResult, WordCloudEntry } from '@/types';
 
-export const mockQuizzes: Quiz[] = [
+export const mockQuizzes: any[] = [
     {
         id: 'q1',
         title: 'JavaScript Fundamentals',
@@ -145,16 +145,6 @@ export const mockQuizzes: Quiz[] = [
     },
 ];
 
-export const mockParticipants: Participant[] = [
-    { id: 'p1', name: 'Sarah Chen', avatar: 'SC', score: 850, joinedAt: '2026-02-15T10:01:00Z' },
-    { id: 'p2', name: 'Marcus Johnson', avatar: 'MJ', score: 720, joinedAt: '2026-02-15T10:01:30Z' },
-    { id: 'p3', name: 'Anika Patel', avatar: 'AP', score: 690, joinedAt: '2026-02-15T10:02:00Z' },
-    { id: 'p4', name: 'David Kim', avatar: 'DK', score: 650, joinedAt: '2026-02-15T10:02:15Z' },
-    { id: 'p5', name: 'Elena Volkov', avatar: 'EV', score: 580, joinedAt: '2026-02-15T10:03:00Z' },
-    { id: 'p6', name: 'James Wright', avatar: 'JW', score: 520, joinedAt: '2026-02-15T10:03:30Z' },
-    { id: 'p7', name: 'Mei Lin', avatar: 'ML', score: 490, joinedAt: '2026-02-15T10:04:00Z' },
-    { id: 'p8', name: 'Omar Hassan', avatar: 'OH', score: 440, joinedAt: '2026-02-15T10:04:30Z' },
-];
 
 export const mockResults: QuestionResult[] = [
     {

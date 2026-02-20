@@ -14,12 +14,10 @@ import { Button } from "@/components/ui/Button";
 
 interface PublicLayoutProps {
   children: ReactNode;
-  variant?: "landing" | "auth";
 }
 
 export function PublicLayout({
   children,
-  variant = "landing",
 }: PublicLayoutProps) {
   const { isSignedIn } = useAuth();
 

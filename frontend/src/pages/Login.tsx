@@ -6,7 +6,7 @@ import { SignIn } from "@clerk/clerk-react";
 
 export function Login() {
   return (
-    <PublicLayout variant="auth">
+    <PublicLayout>
       <div className="font-display flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4 py-12">
         <div className="w-full max-w-sm">
           <div className="mb-8 text-center">

@@ -44,8 +44,8 @@ export function JoinForm() {
         navigate(`/quiz/${res.quizId}/live`);
     }
 
-    {
-        alreadyJoinedQuizId && (
+    if (alreadyJoinedQuizId) {
+        return (
             <div className="animate-fade-in rounded-xl bg-warning/5 border border-warning/20 px-4 py-3 space-y-2">
                 <p className="text-sm text-warning">You've already joined this quiz</p>
                 <Button size="sm" onClick={() => navigate(`/quiz/${alreadyJoinedQuizId}/live`)}>

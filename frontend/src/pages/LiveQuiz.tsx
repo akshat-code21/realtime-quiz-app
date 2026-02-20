@@ -212,7 +212,6 @@ export function LiveQuiz() {
 
     function handleEndQuiz() {
         sendEvent("end-quiz");
-        // Also call REST endQuiz mutation
         endQuizMutation.mutate(id!);
         setPhase("finished");
     }

@@ -17,7 +17,7 @@ export function QuizResults() {
 
     useEffect(() => {
         const timer = setTimeout(() => {
-            const found = mockQuizzes.find((q) => q.id === id);
+            const found = mockQuizzes.find((q: any) => q.id === id);
             setQuiz(found ?? null);
             setResults(mockResults);
             setIsLoading(false);
