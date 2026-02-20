@@ -7,38 +7,49 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { QuestionSkeleton } from '@/components/ui/Skeleton';
 import { useCountdown } from '@/hooks/useCountdown';
-import { mockQuizzes, mockParticipants } from '@/data/mock';
 import { cn } from '@/lib/utils';
 import { Clock, Users, ChevronRight, Trophy, ArrowLeft } from 'lucide-react';
-import type { Quiz } from '@/types';
+import type { Participant } from '@/types';
+import { useQuery } from '@tanstack/react-query';
+import { quizApi } from '@/api/apiClient';
 
 type LivePhase = 'lobby' | 'question' | 'revealed' | 'finished';
 
 export function LiveQuiz() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
-    const [quiz, setQuiz] = useState<Quiz | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
     const [phase, setPhase] = useState<LivePhase>('lobby');
     const [currentIndex, setCurrentIndex] = useState(0);
     const [selectedOption, setSelectedOption] = useState<string | null>(null);
     const [score, setScore] = useState(0);
+    // useEffect(() => {
+    //     const timer = setTimeout(() => {
+    //         const found = mockQuizzes.find((q) => q.id === id);
+    //         setQuiz(found ?? null);
+    //         setIsLoading(false);
+    //     }, 600);
+    //     return () => clearTimeout(timer);
+    // }, [id]);
+    const query = useQuery({
+        queryKey: ["quiz", id],
+        queryFn: () => quizApi.getQuizDetails(id!),
+        enabled: !!id,
+        staleTime: Infinity
+    })
 
-    const currentQuestion = quiz?.questions[currentIndex];
-    const isLastQuestion = quiz ? currentIndex >= quiz.questions.length - 1 : false;
+    const participantsQuery = useQuery({
+        queryKey: ["participants", id],
+        queryFn: () => quizApi.getAllParticipants(id!, 10, 0),
+        enabled: !!id,
+        staleTime: 45 * 1000,
+        refetchInterval: 2 * 1000
+    })
 
+    const currentQuestion = query.data?.quiz.questions[currentIndex];
+    const isLastQuestion = query.data ? currentIndex >= query.data.quiz.questions.length - 1 : false;
     const { timeRemaining, start: startTimer, reset: resetTimer } = useCountdown(
         currentQuestion?.timeLimit ?? 20
     );
-
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            const found = mockQuizzes.find((q) => q.id === id);
-            setQuiz(found ?? null);
-            setIsLoading(false);
-        }, 600);
-        return () => clearTimeout(timer);
-    }, [id]);
 
     useEffect(() => {
         if (timeRemaining === 0 && phase === 'question') {
@@ -49,16 +60,16 @@ export function LiveQuiz() {
     const startQuiz = useCallback(() => {
         setPhase('question');
         setSelectedOption(null);
-        resetTimer(quiz?.questions[0]?.timeLimit);
+        resetTimer(query.data?.quiz.questions[0]?.timeLimit);
         startTimer();
-    }, [quiz, resetTimer, startTimer]);
+    }, [query.data, resetTimer, startTimer]);
 
     function handleSelectOption(optionId: string) {
         if (phase !== 'question' || selectedOption) return;
         setSelectedOption(optionId);
 
         if (currentQuestion?.type === 'mcq') {
-            const selected = currentQuestion.options.find(o => o.id === optionId);
+            const selected = currentQuestion.options.find((o: any) => o.id === optionId);
             if (selected?.isCorrect) {
                 setScore((prev) => prev + Math.max(100, timeRemaining * 10));
             }
@@ -80,12 +91,12 @@ export function LiveQuiz() {
         setSelectedOption(null);
         setPhase('question');
 
-        const nextQuestion = quiz?.questions[nextIndex];
+        const nextQuestion = query.data?.quiz.questions[nextIndex];
         resetTimer(nextQuestion?.timeLimit);
         startTimer();
     }
 
-    if (isLoading) {
+    if (query.isPending) {
         return (
             <AppLayout>
                 <QuestionSkeleton />
@@ -93,7 +104,7 @@ export function LiveQuiz() {
         );
     }
 
-    if (!quiz) {
+    if (query.isError) {
         return (
             <AppLayout>
                 <div className="animate-fade-in-up flex flex-col items-center justify-center pt-24 text-center">
@@ -119,11 +130,11 @@ export function LiveQuiz() {
                             Ready to start
                         </Badge>
                         <h1 className="font-display mb-3 text-3xl font-bold tracking-tight text-foreground">
-                            {quiz.title}
+                            {query.data.title}
                         </h1>
-                        <p className="mb-2 text-sm text-muted-foreground">{quiz.description}</p>
+                        <p className="mb-2 text-sm text-muted-foreground">{query.data.description}</p>
                         <p className="mb-10 font-mono text-xs tracking-[0.3em] text-muted-foreground/50">
-                            Code: {quiz.code}
+                            Code: {query.data.quiz.joinCode}
                         </p>
                     </div>
 
@@ -131,11 +142,11 @@ export function LiveQuiz() {
                         <div className="mb-4 flex items-center justify-between">
                             <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
                                 <Users className="h-3.5 w-3.5" />
-                                Participants ({mockParticipants.length})
+                                Participants ({participantsQuery.data?.participants.length})
                             </span>
                         </div>
                         <div className="flex flex-wrap gap-2.5">
-                            {mockParticipants.map((p, idx) => (
+                            {participantsQuery.data?.participants.map((p: Participant, idx: number) => (
                                 <div
                                     key={p.id}
                                     className="animate-scale-in flex items-center gap-2 rounded-xl bg-muted/60 px-3 py-2"
@@ -155,9 +166,9 @@ export function LiveQuiz() {
                             Start Quiz
                         </Button>
                         <span className="text-xs text-muted-foreground">
-                            {quiz.questions.length} questions · ~
+                            {query.data.quiz.questions.length} questions · ~
                             {Math.ceil(
-                                quiz.questions.reduce((s, q) => s + q.timeLimit, 0) / 60
+                                query.data.quiz.questions.reduce((s: any, q: any) => s + q.duration, 0) / 60
                             )}{' '}
                             min
                         </span>
@@ -187,10 +198,10 @@ export function LiveQuiz() {
                     <div className="animate-fade-in-up card-elevated mb-10" style={{ animationDelay: '150ms' }}>
                         <h3 className="mb-4 text-sm font-semibold text-foreground">Leaderboard</h3>
                         <div className="space-y-2.5">
-                            {mockParticipants
-                                .sort((a, b) => b.score - a.score)
+                            {participantsQuery.data?.participants
+                                .sort((a: Participant, b: Participant) => b.score - a.score)
                                 .slice(0, 5)
-                                .map((p, idx) => (
+                                .map((p: Participant, idx: number) => (
                                     <div
                                         key={p.id}
                                         className="animate-fade-in-up flex items-center gap-3 rounded-xl bg-muted/40 px-4 py-3"
@@ -222,7 +233,7 @@ export function LiveQuiz() {
                         <Button variant="secondary" onClick={() => navigate('/dashboard')}>
                             Dashboard
                         </Button>
-                        <Button onClick={() => navigate(`/quiz/${quiz.id}/results`)}>
+                        <Button onClick={() => navigate(`/quiz/${query.data.id}/results`)}>
                             View Results
                         </Button>
                     </div>
@@ -240,13 +251,13 @@ export function LiveQuiz() {
                 {/* Progress bar */}
                 <div className="animate-fade-in-down mb-8 flex items-center gap-3">
                     <span className="text-xs font-semibold text-muted-foreground">
-                        {currentIndex + 1}/{quiz.questions.length}
+                        {currentIndex + 1}/{query.data.questions.length}
                     </span>
                     <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
                         <div
                             className="h-full rounded-full bg-primary transition-all duration-500 ease-out"
                             style={{
-                                width: `${((currentIndex + 1) / quiz.questions.length) * 100}%`,
+                                width: `${((currentIndex + 1) / query.data.questions.length) * 100}%`,
                             }}
                         />
                     </div>
@@ -334,7 +345,7 @@ export function LiveQuiz() {
                             </div>
                         ) : (
                             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                                {currentQuestion.options.map((option, idx) => (
+                                {currentQuestion.options.map((option: any, idx: any) => (
                                     <div
                                         key={option.id}
                                         className="animate-fade-in-up"
