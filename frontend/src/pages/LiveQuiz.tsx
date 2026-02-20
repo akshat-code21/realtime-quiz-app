@@ -67,6 +67,7 @@ export function LiveQuiz() {
         mutationFn: quizApi.endQuiz,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["quiz", id] });
+            queryClient.invalidateQueries({ queryKey: ["quizzes"] })
         }
     })
 
@@ -378,17 +379,20 @@ export function LiveQuiz() {
     return (
         <AppLayout>
             <div className="mx-auto max-w-2xl">
-                {status === "connecting" && (
-                    <Badge variant="outline">Connecting…</Badge>
-                )}
-                {status === "connected" && (
-                    <Badge variant="success">Live</Badge>
-                )}
-                {status === "disconnected" && (
-                    <Badge variant="destructive">Disconnected</Badge>
-                )}
-                {/* Progress bar */}
+                {/* Top bar: Status · Progress · Admin Controls */}
                 <div className="animate-fade-in-down mb-8 flex items-center gap-3">
+                    {/* Status badge */}
+                    {status === "connecting" && (
+                        <Badge variant="outline">Connecting…</Badge>
+                    )}
+                    {status === "connected" && (
+                        <Badge variant="success">Live</Badge>
+                    )}
+                    {status === "disconnected" && (
+                        <Badge variant="destructive">Disconnected</Badge>
+                    )}
+
+                    {/* Progress */}
                     <span className="text-xs font-semibold text-muted-foreground">
                         {currentIndex + 1}/{query.data.quiz.questions.length}
                     </span>
@@ -401,6 +405,18 @@ export function LiveQuiz() {
                         />
                     </div>
 
+                    {/* Admin: End Quiz */}
+                    {isAdmin && (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={handleEndQuiz}
+                            className="ml-auto shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        >
+                            <ArrowLeft className="h-3.5 w-3.5" />
+                            End Quiz
+                        </Button>
+                    )}
                 </div>
 
                 {/* Timer */}
