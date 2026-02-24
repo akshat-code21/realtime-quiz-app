@@ -208,13 +208,7 @@ const server = Bun.serve<WebSocketData>({
                 event: "question-changed",
                 data: {
                   questionId: data.data.questionId,
-                  questionOrder: data.data.questionOrder,
-                  question: {
-                    id: data.data.question.id,
-                    title: data.data.question.title,
-                    options: data.data.question.options,
-                    duration: data.data.question.duration,
-                  },
+                  questionOrder: data.data.questionOrder
                 },
               }),
             );

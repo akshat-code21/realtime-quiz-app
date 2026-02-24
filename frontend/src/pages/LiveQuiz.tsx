@@ -84,10 +84,8 @@ export function LiveQuiz() {
         }
     })
 
-    useEffect(() => {
-        const q = query.data?.quiz.questions[currentIndex];
-        if (q) setCurrentQuestion(q);
-    }, [query.data, currentIndex]);
+    // currentQuestion is always set explicitly — from WS events or late-join logic.
+    // No index-sync useEffect needed; that would create a dual source of truth.
 
     // Late-join: if quiz is already ACTIVE when the page loads, auto-start
     useEffect(() => {
@@ -133,12 +131,17 @@ export function LiveQuiz() {
         });
 
         const unsubQuestion = on("question-changed", (data) => {
-            console.log("New question:", data);
-            setCurrentQuestion(data.question);
-            setCurrentIndex((prev) => prev + 1);
+            // Look up the full question from the preloaded REST array by ID.
+            // WS only carries questionId — correctOptionIndex never travels over the wire.
+            const questions = queryDataRef.current?.quiz.questions ?? [];
+            const idx = questions.findIndex((q: any) => q.id === data.questionId);
+            if (idx === -1) return;
+            const fullQuestion = questions[idx];
+            setCurrentQuestion(fullQuestion);
+            setCurrentIndex(idx);
             setSelectedOption(null);
             setPhase("question");
-            resetTimer(data.question.duration);
+            resetTimer(fullQuestion.duration);
             startTimer();
         });
 
@@ -199,28 +202,17 @@ export function LiveQuiz() {
             return;
         }
 
-        const nextIndex = currentIndex + 1;
-        const nextQuestion = query.data?.quiz.questions[nextIndex];
+        const nextQuestion = query.data?.quiz.questions[currentIndex + 1];
+        if (!nextQuestion) return;
 
+        // Send only the ID — the question-changed handler (shared with participants)
+        // looks up the full question locally, so correctOptionIndex never goes over WS.
         sendEvent("change-question", {
             questionId: nextQuestion.id,
             questionOrder: nextQuestion.order,
-            question: {
-                id: nextQuestion.id,
-                title: nextQuestion.title,
-                options: nextQuestion.options,
-                duration: nextQuestion.duration,
-            },
         });
 
-        moveToNextQuestionMutation.mutate(id!)
-
-
-        setCurrentIndex(nextIndex);
-        setSelectedOption(null);
-        setPhase("question");
-        resetTimer(nextQuestion?.duration);
-        startTimer();
+        moveToNextQuestionMutation.mutate(id!);
     }
 
     function handleEndQuiz() {
