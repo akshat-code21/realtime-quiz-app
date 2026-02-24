@@ -25,7 +25,6 @@ export function LiveQuiz() {
     const [phase, setPhase] = useState<LivePhase>('lobby');
     const [currentIndex, setCurrentIndex] = useState(0);
     const [selectedOption, setSelectedOption] = useState<number | null>(null);
-    const [score, setScore] = useState(0);
     const [token, setToken] = useState<string | null>(null);
     const [currentQuestion, setCurrentQuestion] = useState<any | null>();
     const hasAutoStarted = useRef(false);
@@ -150,9 +149,6 @@ export function LiveQuiz() {
 
         const unsubAnswer = on("answer-recorded", (data) => {
             console.log("Answer recorded:", data);
-            if (data.isCorrect) {
-                setScore((prev) => prev + Math.max(100, timeRemaining * 10));
-            }
             setPhase("revealed");
         });
 
