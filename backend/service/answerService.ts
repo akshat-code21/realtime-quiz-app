@@ -132,30 +132,35 @@ export const answerService = {
   getUserScoreForQuiz: async (
     quizId: string,
     userId: string,
-  ): Promise<{
-    totalCorrect: number;
-    totalAnswered: number;
-    percentage: number;
-  }> => {
-    const answers = await client.answer.findMany({
+  ) => {
+    // const answers = await client.answer.findMany({
+    //   where: {
+    //     userId,
+    //     Question: {
+    //       quizId,
+    //     },
+    //   },
+    // });
+
+    // const totalCorrect = answers.filter((a: Answer) => a.isCorrect).length;
+    // const totalAnswered = answers.length;
+    // const percentage =
+    //   totalAnswered > 0 ? (totalCorrect / totalAnswered) * 100 : 0;
+
+    // return {
+    //   totalCorrect,
+    //   totalAnswered,
+    //   percentage: Math.round(percentage * 100) / 100, // Round to 2 decimal places
+    // };
+    const score = await client.userQuizScore.findUnique({
       where: {
-        userId,
-        Question: {
+        userId_quizId: {
+          userId,
           quizId,
         },
       },
     });
-
-    const totalCorrect = answers.filter((a: Answer) => a.isCorrect).length;
-    const totalAnswered = answers.length;
-    const percentage =
-      totalAnswered > 0 ? (totalCorrect / totalAnswered) * 100 : 0;
-
-    return {
-      totalCorrect,
-      totalAnswered,
-      percentage: Math.round(percentage * 100) / 100, // Round to 2 decimal places
-    };
+    return score
   },
   getAnswer: async (answerId: string) => {
     return await client.answer.findUnique({

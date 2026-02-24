@@ -6,6 +6,8 @@ import { questionService } from "../service/questionService";
 import { client } from "../models/prisma";
 import { answerService } from "../service/answerService";
 import { participantService } from "../service/participantService";
+import { resultService } from "../service/resultService";
+import { leaderboardService } from "../service/leaderboardService";
 
 type AnswerWithRelations = Answer & {
   Question: { title: string };
@@ -320,7 +322,10 @@ quizRouter.get(
       });
       return;
     }
-    // TODO: leaderboard service integration
+    const leaderboard = await leaderboardService.getLeaderboard(id as string, intLimit, intOffset);
+    res.status(200).json({
+      leaderboard,
+    });
   },
 );
 
@@ -591,9 +596,9 @@ quizRouter.get("/:quizId/my-answers", authMiddleware, async (req, res) => {
         quizId: quizId as string,
         userId: req.userId!,
         answers: formattedAnswers,
-        totalCorrect: score.totalCorrect,
-        totalAnswered: score.totalAnswered,
-        percentage: score.percentage,
+        // totalCorrect: score.totalCorrect,
+        // totalAnswered: score.totalAnswered,
+        // percentage: score.percentage,
       },
     });
   } catch (error) {
@@ -713,5 +718,48 @@ quizRouter.get(
     });
   },
 );
+
+quizRouter.get('/:quizId/results', authMiddleware, adminMiddleware, async (req, res) => {
+  const { quizId } = req.params;
+  const quizExists = await quizService.checkQuizExists(quizId as string);
+  if (!quizExists) {
+    res.status(404).json({
+      message: "quiz doesn't exist",
+    });
+    return;
+  }
+  const access = await quizService.checkAdminAccessToQuiz(
+    quizId as string,
+    req.userId!,
+  );
+  if (!access) {
+    res.status(403).json({
+      message: "Not quiz admin",
+    });
+    return;
+  }
+  const results = await resultService.getQuizResults(quizId as string);
+  res.status(200).json({
+    results,
+  });
+})
+
+quizRouter.get('/:quizId/my-score', authMiddleware, async (req, res) => {
+  const { quizId } = req.params;
+  const quizExists = await quizService.checkQuizExists(quizId as string);
+  if (!quizExists) {
+    res.status(404).json({
+      message: "quiz doesn't exist",
+    });
+    return;
+  }
+  const score = await answerService.getUserScoreForQuiz(
+    quizId as string,
+    req.userId!,
+  );
+  res.status(200).json({
+    score,
+  });
+})
 
 export default quizRouter;

@@ -9,7 +9,7 @@ import { QuestionSkeleton } from '@/components/ui/Skeleton';
 import { useCountdown } from '@/hooks/useCountdown';
 import { cn } from '@/lib/utils';
 import { Clock, Users, ChevronRight, Trophy, ArrowLeft } from 'lucide-react';
-import type { Participant } from '@/types';
+import type { Leaderboard, Participant } from '@/types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { quizApi } from '@/api/apiClient';
 import { useAuth } from '@clerk/clerk-react';
@@ -47,6 +47,20 @@ export function LiveQuiz() {
         enabled: !!id && isAdmin,
         staleTime: 45 * 1000,
         refetchInterval: 2 * 1000
+    })
+
+    const leaderboardQuery = useQuery({
+        queryKey: ["leaderboard", id],
+        queryFn: () => quizApi.getLeaderboard(id!),
+        enabled: !!id,
+        refetchInterval: phase === 'finished' ? false : 2 * 1000,
+    });
+
+    const scoreQuery = useQuery({
+        queryKey: ["score", id],
+        queryFn: () => quizApi.getMyScore(id!),
+        enabled: !!id,
+        staleTime: Infinity
     })
 
     const mutation = useMutation({
@@ -89,6 +103,8 @@ export function LiveQuiz() {
             setPhase("question");
             resetTimer(q?.duration ?? 20);
             startTimer();
+        } else if (quiz.status === "COMPLETED") {
+            setPhase("finished");
         }
     }, [query.data]);
 
@@ -182,6 +198,7 @@ export function LiveQuiz() {
     function handleNext() {
         if (isLastQuestion) {
             sendEvent("end-quiz");
+            endQuizMutation.mutate(id!);
             setPhase("finished");
             return;
         }
@@ -322,18 +339,16 @@ export function LiveQuiz() {
                         You scored
                     </p>
                     <p className="animate-fade-in-up font-display mb-10 text-5xl font-bold text-primary" style={{ animationDelay: '100ms' }}>
-                        {score}
+                        {scoreQuery.data?.score?.totalScore}
                     </p>
 
                     <div className="animate-fade-in-up card-elevated mb-10" style={{ animationDelay: '150ms' }}>
                         <h3 className="mb-4 text-sm font-semibold text-foreground">Leaderboard</h3>
                         <div className="space-y-2.5">
-                            {(participantsQuery.data?.participants ?? [])
-                                .sort((a: Participant, b: Participant) => (b.score ?? 0) - (a.score ?? 0))
-                                .slice(0, 5)
-                                .map((p: Participant, idx: number) => (
+                            {(leaderboardQuery.data?.leaderboard ?? [])
+                                .map((p: Leaderboard, idx: number) => (
                                     <div
-                                        key={p.id}
+                                        key={p.userId}
                                         className="animate-fade-in-up flex items-center gap-3 rounded-xl bg-muted/40 px-4 py-3"
                                         style={{ animationDelay: `${200 + idx * 60}ms` }}
                                     >
@@ -345,14 +360,14 @@ export function LiveQuiz() {
                                                     : 'bg-muted text-muted-foreground'
                                             )}
                                         >
-                                            {idx + 1}
+                                            {p.rank}
                                         </span>
-                                        <Avatar name={p.User?.name ?? 'Unknown'} size="sm" />
+                                        <Avatar name={p.name ?? 'Unknown'} size="sm" />
                                         <span className="flex-1 text-left text-sm font-medium text-foreground">
-                                            {p.User?.name ?? 'Unknown'}
+                                            {p.name ?? 'Unknown'}
                                         </span>
                                         <span className="font-mono text-sm font-bold text-foreground">
-                                            {p.score ?? 0}
+                                            {p.correctCount}
                                         </span>
                                     </div>
                                 ))}

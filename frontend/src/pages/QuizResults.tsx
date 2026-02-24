@@ -1,31 +1,22 @@
-import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { AppLayout } from '@/layouts/AppLayout';
 import { ResultCard } from '@/components/ResultCard';
 import { Button } from '@/components/ui/Button';
 import { DashboardSkeleton } from '@/components/ui/Skeleton';
-import { mockQuizzes, mockResults } from '@/data/mock';
 import { ArrowLeft, Download, Users } from 'lucide-react';
-import type { Quiz, QuestionResult } from '@/types';
+import { useQuery } from '@tanstack/react-query';
+import { quizApi } from '@/api/apiClient';
 
 export function QuizResults() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
-    const [quiz, setQuiz] = useState<Quiz | null>(null);
-    const [results, setResults] = useState<QuestionResult[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
+    const query = useQuery({
+        queryKey: ["results", id],
+        queryFn: () => quizApi.getQuizResults(id as string),
+        staleTime: Infinity
+    })
 
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            const found = mockQuizzes.find((q: any) => q.id === id);
-            setQuiz(found ?? null);
-            setResults(mockResults);
-            setIsLoading(false);
-        }, 700);
-        return () => clearTimeout(timer);
-    }, [id]);
-
-    if (isLoading) {
+    if (query.isPending) {
         return (
             <AppLayout>
                 <DashboardSkeleton />
@@ -33,7 +24,7 @@ export function QuizResults() {
         );
     }
 
-    if (!quiz) {
+    if (query.isError) {
         return (
             <AppLayout>
                 <div className="animate-fade-in-up flex flex-col items-center justify-center pt-24 text-center">
@@ -54,8 +45,8 @@ export function QuizResults() {
         <AppLayout>
             <div className="mx-auto max-w-3xl space-y-10">
                 {/* Header */}
-                <div className="animate-fade-in-up flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="flex items-start gap-3.5">
+                <div className="animate-fade-in-up flex flex-col items-center gap-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-center gap-3.5">
                         <button
                             onClick={() => navigate('/dashboard')}
                             className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-all duration-200 hover:bg-muted hover:text-foreground hover:-translate-y-0.5 cursor-pointer"
@@ -64,11 +55,8 @@ export function QuizResults() {
                         </button>
                         <div>
                             <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
-                                {quiz.title}
+                                {query.data.results.title}
                             </h1>
-                            <p className="mt-1 text-sm text-muted-foreground">
-                                {quiz.description}
-                            </p>
                         </div>
                     </div>
                     <Button variant="secondary" size="sm">
@@ -80,13 +68,13 @@ export function QuizResults() {
                 {/* Summary */}
                 <div className="grid grid-cols-3 gap-4">
                     {[
-                        { label: 'Questions', value: results.length },
-                        { label: 'Participants', value: quiz.participantCount, icon: true },
+                        { label: 'Questions', value: query.data.results.questions.length },
+                        { label: 'Participants', value: query.data.results.participantCount, icon: true },
                         {
                             label: 'Avg Responses',
-                            value: results.length > 0
+                            value: query.data.results.questions.length > 0
                                 ? Math.round(
-                                    results.reduce((s, r) => s + r.totalResponses, 0) / results.length
+                                    query.data.results.questions.reduce((s: any, r: any) => s + r.totalResponses, 0) / query.data.results.questions.length
                                 )
                                 : 0,
                         },
@@ -113,7 +101,7 @@ export function QuizResults() {
 
                 {/* Result cards */}
                 <div className="space-y-5">
-                    {results.map((result, idx) => (
+                    {query.data.results.questions.map((result: any, idx: number) => (
                         <div
                             key={result.questionId}
                             className="animate-fade-in-up"

@@ -105,6 +105,8 @@ model UserQuizScore {
   totalQuestions Int      @default(0)
   percentage     Float    @default(0)
   updatedAt      DateTime @default(now())
+
+  @@unique([userId, quizId])
 }
 
 model QuizParticipant {

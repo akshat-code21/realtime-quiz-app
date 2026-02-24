@@ -85,3 +85,13 @@ export interface AuthState {
     isAuthenticated: boolean;
     isLoading: boolean;
 }
+
+export interface Leaderboard {
+    userId: string;
+    correctCount: number;
+    totalResponseTimeMs: number;
+    name: string;
+    username: string;
+    totalAnswered: number;
+    rank: number;
+}

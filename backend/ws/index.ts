@@ -2,6 +2,7 @@ import { answerService } from "../service/answerService";
 import { quizService } from "../service/quizService";
 import { verifyToken } from "@clerk/express";
 import { findOrCreateUser } from "../middleware";
+import { client } from "../models/prisma";
 
 type WebSocketData = {
   quizId: string;
@@ -108,6 +109,25 @@ const server = Bun.serve<WebSocketData>({
           selectedIdx,
           responseTimeMs,
         );
+
+        if (answer.isCorrect) {
+          await client.userQuizScore.upsert({
+            where: {
+              userId_quizId: {
+                userId,
+                quizId
+              }
+            },
+            create: { userId, quizId, totalScore: 100, correctCount: 1, totalQuestions: 1, percentage: 0 },
+            update: {
+              totalScore: { increment: 100 },
+              correctCount: { increment: 1 },
+              totalQuestions: { increment: 1 },
+            }
+          })
+        }
+
+
         ws.send(
           JSON.stringify({
             event: "answer-recorded",

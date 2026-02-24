@@ -123,6 +123,20 @@ export const quizApi = {
     deleteQuiz: async (quizId: string,) => {
         const res = await apiClient.delete(`/quizzes/${quizId}`)
         return res.data
+    },
+    getQuizResults: async (quizId: string) => {
+        const res = await apiClient.get(`/quizzes/${quizId}/results`)
+        return res.data
+    },
+    getLeaderboard: async (quizId: string) => {
+        const res = await apiClient.get(`/quizzes/${quizId}/leaderboard`)
+        console.log(res);
+        return res.data
+    },
+    getMyScore: async (quizId: string) => {
+        const res = await apiClient.get(`/quizzes/${quizId}/my-score`)
+        console.log(res);
+        return res.data
     }
 }
 
