@@ -18,6 +18,7 @@ import {
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import EditQuiz from "./pages/EditQuiz";
 import { SpeedInsights } from '@vercel/speed-insights/react';
+import { Analytics } from "@vercel/analytics/react";
 
 const queryClient = new QueryClient()
 export default function App() {
@@ -99,6 +100,7 @@ export default function App() {
         </ThemeProvider>
         <ReactQueryDevtools initialIsOpen={false} />
         <SpeedInsights />
+        <Analytics />
       </QueryClientProvider>
     </BrowserRouter>
   );
