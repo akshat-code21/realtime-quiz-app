@@ -8,6 +8,7 @@ import { answerService } from "../service/answerService";
 import { participantService } from "../service/participantService";
 import { resultService } from "../service/resultService";
 import { leaderboardService } from "../service/leaderboardService";
+import { answerQuestionSchema, createQuestionSchema, createQuizSchema, joinQuizSchema, showLeaderboardSchema, updateQuestionSchema, updateQuizSchema } from "../validators";
 
 type AnswerWithRelations = Answer & {
   Question: { title: string };
@@ -16,8 +17,12 @@ type AnswerWithRelations = Answer & {
 const quizRouter = Router();
 
 quizRouter.post("/", authMiddleware, adminMiddleware, async (req, res) => {
-  const { title, quizDuration, joinCode } = req.body;
-  // TODO: input validation
+  const { success, data, error } = createQuizSchema.safeParse(req.body);
+  if (!success) {
+    res.status(400).json({ message: error.message });
+    return;
+  }
+  const { title, quizDuration, joinCode } = data;
   const quiz = await quizService.createQuiz(title, quizDuration, req.userId!, joinCode);
   res.status(201).json({
     message: "quiz created",
@@ -40,12 +45,13 @@ quizRouter.get("/", authMiddleware, async (req, res) => {
 });
 
 quizRouter.post("/join", authMiddleware, async (req, res) => {
-  const { joinCode } = req.body;
-  if (!joinCode) {
-    res.status(400).json({ message: "Join code is required" });
+  const { success, data, error } = joinQuizSchema.safeParse(req.body);
+  if (!success) {
+    res.status(400).json({ message: error.message });
     return;
   }
-  const quiz = await quizService.getQuizByJoinCode(joinCode as string);
+  const { joinCode } = data;
+  const quiz = await quizService.getQuizByJoinCode(joinCode);
   if (!quiz) {
     res.status(404).json({
       message: "Quiz does not exist",
@@ -93,7 +99,12 @@ quizRouter.get("/:id", authMiddleware, async (req, res) => {
 
 quizRouter.patch("/:id", authMiddleware, adminMiddleware, async (req, res) => {
   const { id } = req.params;
-  const { title, quizDuration } = req.body;
+  const { success, data, error } = updateQuizSchema.safeParse(req.body);
+  if (!success) {
+    res.status(400).json({ message: error.message });
+    return;
+  }
+  const { title, quizDuration } = data;
   const access = await quizService.checkAdminAccessToQuiz(
     id as string,
     req.userId!,
@@ -279,7 +290,12 @@ quizRouter.post(
   async (req, res) => {
     // TODO: input validation
     const { id } = req.params;
-    const { show } = req.body;
+    const { success, data, error } = showLeaderboardSchema.safeParse(req.body);
+    if (!success) {
+      res.status(400).json({ message: error.message });
+      return;
+    }
+    const { show } = data;
     const quizExists = await quizService.checkQuizExists(id as string);
     if (!quizExists) {
       res.status(404).json({
@@ -335,7 +351,12 @@ quizRouter.post(
   adminMiddleware,
   async (req, res) => {
     const { id } = req.params;
-    const { title, options, correctOptionIndex, order, duration } = req.body;
+    const { success, data, error } = createQuestionSchema.safeParse(req.body);
+    if (!success) {
+      res.status(400).json({ message: error.message });
+      return;
+    }
+    const { title, options, correctOptionIndex, order, duration } = data;
     const quizExists = await quizService.checkQuizExists(id as string);
     if (!quizExists) {
       res.status(404).json({
@@ -417,7 +438,12 @@ quizRouter.patch(
   adminMiddleware,
   async (req, res) => {
     const { quizId, questionId } = req.params;
-    const { title, options, correctOptionIndex, duration } = req.body;
+    const { success, data, error } = updateQuestionSchema.safeParse(req.body);
+    if (!success) {
+      res.status(400).json({ message: error.message });
+      return;
+    }
+    const { title, options, correctOptionIndex, duration, order } = data;
     const quizExists = await quizService.checkQuizExists(quizId as string);
     if (!quizExists) {
       res.status(404).json({
@@ -443,6 +469,7 @@ quizRouter.patch(
       options,
       correctOptionIndex,
       duration,
+      order
     );
     res.status(200).json({
       question,
@@ -489,10 +516,12 @@ quizRouter.post(
   authMiddleware,
   async (req, res) => {
     const { quizId, questionId } = req.params;
-    const { selectedOption, selectedOptionIndex, responseTimeMs } = req.body;
-
-    // TODO: input validation
-
+    const { success,data, error } =  answerQuestionSchema.safeParse(req.body);
+    if (!success) {
+      res.status(400).json({ message: error.message });
+      return;
+    }
+    const { selectedOption, selectedOptionIndex, responseTimeMs } = data;
     const quizExists = await quizService.checkQuizExists(quizId as string);
     if (!quizExists) {
       res.status(404).json({

@@ -111,22 +111,29 @@ const server = Bun.serve<WebSocketData>({
           responseTimeMs,
         );
 
-        if (answer.isCorrect) {
-          await client.userQuizScore.upsert({
-            where: {
-              userId_quizId: {
-                userId,
-                quizId
-              }
-            },
-            create: { userId, quizId, totalScore: 100, correctCount: 1, totalQuestions: 1, percentage: 0 },
-            update: {
-              totalScore: { increment: 100 },
-              correctCount: { increment: 1 },
-              totalQuestions: { increment: 1 },
+        // Always increment totalQuestions for any submitted answer
+        // Only increment correctCount and totalScore for correct answers
+        await client.userQuizScore.upsert({
+          where: {
+            userId_quizId: {
+              userId,
+              quizId
             }
-          })
-        }
+          },
+          create: {
+            userId,
+            quizId,
+            totalScore: answer.isCorrect ? 100 : 0,
+            correctCount: answer.isCorrect ? 1 : 0,
+            totalQuestions: 1,
+            percentage: 0
+          },
+          update: {
+            totalScore: answer.isCorrect ? { increment: 100 } : undefined,
+            correctCount: answer.isCorrect ? { increment: 1 } : undefined,
+            totalQuestions: { increment: 1 },
+          }
+        })
 
 
         ws.send(

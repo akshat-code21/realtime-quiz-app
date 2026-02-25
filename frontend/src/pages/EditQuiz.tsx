@@ -18,6 +18,7 @@ interface LocalQuestion {
     title: string;
     timeLimit: number;
     options: QuizOption[];
+    order: number;
     isNew?: boolean;
     isModified?: boolean;
 }
@@ -50,6 +51,7 @@ export default function EditQuiz() {
                     type: 'mcq' as QuestionType,
                     title: q.title,
                     timeLimit: q.duration ?? 20,
+                    order: q.order,
                     options: q.options.map((opt: string, idx: number) => ({
                         id: `opt-${q.id}-${idx}`,
                         text: opt,
@@ -103,11 +105,16 @@ export default function EditQuiz() {
     });
 
     function addQuestion(type: QuestionType) {
+        // Calculate the next order value (max existing order + 1)
+        const maxOrder = questions.reduce((max, q) => Math.max(max, q.order), -1);
+        const newOrder = maxOrder + 1;
+
         const newQuestion: LocalQuestion = {
             id: `new-${Date.now()}`,
             type,
             title: '',
             timeLimit: 20,
+            order: newOrder,
             options: [
                 { id: `opt-${Date.now()}-1`, text: '', isCorrect: true },
                 { id: `opt-${Date.now()}-2`, text: '', isCorrect: false },
@@ -228,7 +235,7 @@ export default function EditQuiz() {
 
             const promises: Promise<any>[] = [];
 
-            questions.forEach((question, index) => {
+            questions.forEach((question) => {
                 const correctOptionIndex = question.options.findIndex((o) => o.isCorrect);
 
                 if (question.isNew) {
@@ -239,7 +246,7 @@ export default function EditQuiz() {
                                 title: question.title,
                                 options: question.options.map((o) => o.text),
                                 correctOptionIndex: correctOptionIndex >= 0 ? correctOptionIndex : 0,
-                                order: index,
+                                order: question.order,
                                 duration: question.timeLimit,
                             },
                         })
@@ -254,6 +261,7 @@ export default function EditQuiz() {
                                 options: question.options.map((o) => o.text),
                                 correctOptionIndex: correctOptionIndex >= 0 ? correctOptionIndex : 0,
                                 duration: question.timeLimit,
+                                order: question.order,
                             },
                         })
                     );

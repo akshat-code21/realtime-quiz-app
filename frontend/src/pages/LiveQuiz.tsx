@@ -5,7 +5,7 @@ import { QuestionOption } from '@/components/QuestionOption';
 import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
-import { QuestionSkeleton } from '@/components/ui/Skeleton';
+import { QuestionSkeleton, Skeleton } from '@/components/ui/Skeleton';
 import { useCountdown } from '@/hooks/useCountdown';
 import { cn } from '@/lib/utils';
 import { Clock, Users, ChevronRight, Trophy, ArrowLeft } from 'lucide-react';
@@ -329,10 +329,15 @@ export function LiveQuiz() {
                     <p className="animate-fade-in-up mb-1 text-sm text-muted-foreground" style={{ animationDelay: '50ms' }}>
                         You scored
                     </p>
-                    <p className="animate-fade-in-up font-display mb-10 text-5xl font-bold text-primary" style={{ animationDelay: '100ms' }}>
-                        {scoreQuery.data?.score?.totalScore}
-                    </p>
-
+                    {scoreQuery.isPending ? (
+                        <div className="animate-fade-in-up mb-10 text-5xl font-bold text-primary" style={{ animationDelay: '100ms' }}>
+                            <Skeleton className="h-10 w-10" />
+                        </div>
+                    ) : (
+                        <p className="animate-fade-in-up font-display mb-10 text-5xl font-bold text-primary" style={{ animationDelay: '100ms' }}>
+                            {scoreQuery.data?.score?.totalScore ?? 0}
+                        </p>
+                    )}
                     <div className="animate-fade-in-up card-elevated mb-10" style={{ animationDelay: '150ms' }}>
                         <h3 className="mb-4 text-sm font-semibold text-foreground">Leaderboard</h3>
                         <div className="space-y-2.5">

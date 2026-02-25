@@ -51,10 +51,11 @@ export const questionService = {
     quizId: string,
     questionId: string,
     adminId: string,
-    title: string,
-    options: string[],
-    correctOptionIndex: number,
-    duration: number,
+    title?: string,
+    options?: string[],
+    correctOptionIndex?: number,
+    duration?: number,
+    order?: number,
   ) => {
     return await client.question.update({
       where: {
@@ -63,10 +64,11 @@ export const questionService = {
         id: questionId,
       },
       data: {
-        ...(title && { title }),
-        ...(options && { options }),
-        ...(correctOptionIndex && { correctOptionIndex }),
-        ...(duration && { duration }),
+        ...(title !== undefined && { title }),
+        ...(options !== undefined && { options }),
+        ...(correctOptionIndex !== undefined && { correctOptionIndex }),
+        ...(duration !== undefined && { duration }),
+        ...(order !== undefined && { order }),
       },
     });
   },
