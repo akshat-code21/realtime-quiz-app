@@ -62,6 +62,10 @@ export function QuizCard({ quiz }: QuizCardProps) {
         setIsModalOpen(false);
     };
 
+    const handleEditClick = () => {
+        navigate(`/quiz/${quiz.id}/edit`);
+    };
+
 
 
     return (
@@ -139,7 +143,17 @@ export function QuizCard({ quiz }: QuizCardProps) {
                             </>
                         )}
                     </Button>
-                    {isAdmin && (
+                    {isAdmin && quiz.status === 'DRAFT' && (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={handleEditClick}
+                            className="text-muted-foreground hover:text-primary hover:bg-primary/10"
+                        >
+                            <Pencil className="h-3.5 w-3.5" />
+                        </Button>
+                    )}
+                    {isAdmin &&  (
                         <Button
                             variant="ghost"
                             size="sm"

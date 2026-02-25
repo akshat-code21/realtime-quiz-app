@@ -16,6 +16,7 @@ import {
   QueryClientProvider,
 } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
+import EditQuiz from "./pages/EditQuiz";
 
 const queryClient = new QueryClient()
 export default function App() {
@@ -85,6 +86,11 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+            <Route path="/quiz/:id/edit" element={
+              <ProtectedRoute>
+                <EditQuiz />
+              </ProtectedRoute>
+              }/>
 
             {/* Catch-all redirect */}
             <Route path="*" element={<Navigate to="/" replace />} />
