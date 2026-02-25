@@ -59,7 +59,8 @@ export function LiveQuiz() {
         queryKey: ["score", id],
         queryFn: () => quizApi.getMyScore(id!),
         enabled: !!id,
-        staleTime: Infinity
+        staleTime: Infinity,
+        refetchInterval: phase === 'finished' ? false : 2 * 1000,
     })
 
     const mutation = useMutation({
@@ -134,8 +135,9 @@ export function LiveQuiz() {
             // Look up the full question from the preloaded REST array by ID.
             // WS only carries questionId — correctOptionIndex never travels over the wire.
             const questions = queryDataRef.current?.quiz.questions ?? [];
-            const idx = questions.findIndex((q: any) => q.id === data.questionId);
-            if (idx === -1) return;
+            // const idx = questions.findIndex((q: any) => q.id === data.questionId);
+            const idx = data.questionIndex;
+            if(idx < 0 || idx >= questions.length) return;
             const fullQuestion = questions[idx];
             setCurrentQuestion(fullQuestion);
             setCurrentIndex(idx);
@@ -210,6 +212,7 @@ export function LiveQuiz() {
         sendEvent("change-question", {
             questionId: nextQuestion.id,
             questionOrder: nextQuestion.order,
+            questionIndex: currentIndex + 1,
         });
 
         moveToNextQuestionMutation.mutate(id!);
