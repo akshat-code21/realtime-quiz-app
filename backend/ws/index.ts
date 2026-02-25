@@ -3,6 +3,7 @@ import { quizService } from "../service/quizService";
 import { verifyToken } from "@clerk/express";
 import { findOrCreateUser } from "../middleware";
 import { client } from "../models/prisma";
+import { questionService } from "../service/questionService";
 
 type WebSocketData = {
   quizId: string;
@@ -202,13 +203,16 @@ const server = Bun.serve<WebSocketData>({
         }
         case "change-question": {
           const sockets = activeConnections.get(quizId);
+          const questions = await questionService.getAllQuestionsForQuiz(quizId);
+          const questionIdx = questions.findIndex(question => question.id === data.data.questionId) ?? -1 ;
           sockets?.forEach((socket: Bun.ServerWebSocket<WebSocketData>) => {
             socket.send(
               JSON.stringify({
                 event: "question-changed",
                 data: {
                   questionId: data.data.questionId,
-                  questionOrder: data.data.questionOrder
+                  questionOrder: data.data.questionOrder,
+                  questionIndex: questionIdx
                 },
               }),
             );
