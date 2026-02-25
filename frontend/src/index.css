@@ -4,6 +4,7 @@
     --color-background: var(--bg);
     --color-foreground: var(--fg);
     --color-card: var(--card);
+    --color-popover: var(--card);
     --color-card-foreground: var(--card-fg);
     --color-primary: var(--primary);
     --color-primary-foreground: var(--primary-fg);

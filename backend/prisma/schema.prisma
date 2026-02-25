@@ -98,7 +98,7 @@ model UserQuizScore {
   id             String   @id @default(uuid())
   userId         String
   User           User     @relation(fields: [userId], references: [id])
-  quiz           Quiz     @relation(fields: [quizId], references: [id])
+  quiz           Quiz     @relation(fields: [quizId], references: [id],onDelete: Cascade)
   quizId         String
   totalScore     Int      @default(0)
   correctCount   Int      @default(0)
@@ -114,7 +114,7 @@ model QuizParticipant {
   userId    String
   User      User     @relation(fields: [userId], references: [id])
   quizId    String
-  Quiz      Quiz     @relation(fields: [quizId], references: [id])
+  Quiz      Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
   joinedAt  DateTime @default(now())
   createdAt DateTime @default(now())
 }

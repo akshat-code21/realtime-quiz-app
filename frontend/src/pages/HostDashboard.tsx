@@ -24,6 +24,8 @@ export function HostDashboard() {
   const [activeTab, setActiveTab] = useState<FilterTab>("all");
   const navigate = useNavigate();
   const query = useQuery({ queryKey: ["quizzes"], queryFn: () => quizApi.getAllQuizzes(), staleTime: 45 * 1000 })
+  console.log(query.data);
+  
 
   const filteredQuizzes =
     activeTab === "all"

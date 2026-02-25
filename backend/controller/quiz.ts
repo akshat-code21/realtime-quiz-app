@@ -719,22 +719,12 @@ quizRouter.get(
   },
 );
 
-quizRouter.get('/:quizId/results', authMiddleware, adminMiddleware, async (req, res) => {
+quizRouter.get('/:quizId/results', authMiddleware, async (req, res) => {
   const { quizId } = req.params;
   const quizExists = await quizService.checkQuizExists(quizId as string);
   if (!quizExists) {
     res.status(404).json({
       message: "quiz doesn't exist",
-    });
-    return;
-  }
-  const access = await quizService.checkAdminAccessToQuiz(
-    quizId as string,
-    req.userId!,
-  );
-  if (!access) {
-    res.status(403).json({
-      message: "Not quiz admin",
     });
     return;
   }

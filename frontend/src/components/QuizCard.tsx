@@ -1,12 +1,16 @@
 import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import type { Quiz } from '@/types';
 import { formatDate, pluralize } from '@/lib/utils';
-import { Users, Clock, Play, Pencil, BarChart3 } from 'lucide-react';
+import { Users, Clock, Play, Pencil, BarChart3, Trash2 } from 'lucide-react';
 import { useAuth } from '@clerk/clerk-react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { LinkCircleIcon } from '@hugeicons/core-free-icons';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { quizApi } from '@/api/apiClient';
+import { useState } from 'react';
 
 interface QuizCardProps {
     quiz: Quiz;
@@ -16,6 +20,7 @@ export function QuizCard({ quiz }: QuizCardProps) {
     const navigate = useNavigate();
     const { userId } = useAuth();
     const isAdmin = userId === quiz.adminId;
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     const statusConfig = {
         DRAFT: { label: 'Draft', variant: 'outline' as const },
@@ -34,6 +39,30 @@ export function QuizCard({ quiz }: QuizCardProps) {
             navigate(`/quiz/${quiz.id}/results`);
         }
     }
+
+    const queryClient = useQueryClient();
+
+    const deleteMutation = useMutation({
+        mutationFn: quizApi.deleteQuiz,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['quizzes'] });
+            setIsModalOpen(false);
+        }
+    });
+
+    const handleDeleteClick = () => {
+        setIsModalOpen(true);
+    };
+
+    const handleConfirmDelete = () => {
+        deleteMutation.mutate(quiz.id);
+    };
+
+    const handleCloseModal = () => {
+        setIsModalOpen(false);
+    };
+
+
 
     return (
         <div className="rounded-none! card group transition-all duration-200 hover:border-primary/20 hover:shadow-sm">
@@ -62,7 +91,8 @@ export function QuizCard({ quiz }: QuizCardProps) {
                         </span>
                     </div>
                 </div>
-                <div className="flex shrink-0 flex-col items-end gap-2">
+                <div className="flex shrink-0 items-center gap-2">
+                    
                     <Button
                         variant="secondary"
                         size="sm"
@@ -109,8 +139,30 @@ export function QuizCard({ quiz }: QuizCardProps) {
                             </>
                         )}
                     </Button>
+                    {isAdmin && (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={handleDeleteClick}
+                            className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                        >
+                            <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                    )}
                 </div>
             </div>
+
+            <ConfirmModal
+                isOpen={isModalOpen}
+                onClose={handleCloseModal}
+                onConfirm={handleConfirmDelete}
+                title="Delete Quiz"
+                description={`Are you sure you want to delete "${quiz.title}"? This action cannot be undone and will remove all questions, answers, and participant data.`}
+                confirmText="Delete"
+                cancelText="Cancel"
+                variant="destructive"
+                isLoading={deleteMutation.isPending}
+            />
         </div>
     );
 }
